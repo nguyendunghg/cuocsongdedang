@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kho ứng dụng Nguyễn Dũng · Simplifying complexity</title>
+<meta name="description" content="Tiện ích miễn phí cho trạm y tế dùng V20: tra cứu ICD-10 2026, kiểm tra giờ kê đơn, đối chiếu BHYT với Cổng GDBHYT. Tải về và cài 1 click.">
+<meta property="og:url" content="https://nguyendunghg.github.io/cuocsongdedang/">
+<link rel="canonical" href="https://nguyendunghg.github.io/cuocsongdedang/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tiện ích cho trạm y tế trên V20 · Nguyễn Dũng">
+<meta property="og:description" content="Tiện ích miễn phí cho trạm y tế dùng V20: tra cứu ICD-10 2026, kiểm tra giờ kê đơn, đối chiếu BHYT với Cổng GDBHYT. Tải về và cài 1 click.">
+<meta property="og:image" content="https://nguyendunghg.github.io/cuocsongdedang/img/og.jpg">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/logo.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0d3b3c;--mut:#4b6b6b;--pri:#087a78;--pri2:#eaf8f2;--acc:#0a8050;--line:#d2eadf;--card:#fff;--hl:#087a78;
+ --teal:#0a9091;--green:#22bf63;--blue:#0a86c8;--sun:#ffe97a;--go:linear-gradient(100deg,#087a78,#0a8050)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.1;margin:0;font-weight:800}
+.band{padding:clamp(44px,6vw,96px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,.btn{font:600 15px/1 "Be Vietnam Pro",system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:inherit;background:var(--pri2);transition:transform .15s,box-shadow .15s,background .15s}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hide{display:none!important}
+.dl{background:var(--go);color:#fff;box-shadow:0 10px 24px -12px #0a8050cc}
+.dl:hover{transform:translateY(-2px);box-shadow:0 16px 30px -12px #0a8050dd}
+.dl.big{min-height:54px;font-size:17px;padding:0 28px;border-radius:12px}
+.dl[aria-disabled=true]{background:var(--pri2);color:var(--mut);cursor:not-allowed;box-shadow:none}
+.sec-h{margin-bottom:34px;max-width:46em}
+.sec-h h2{font-size:clamp(30px,3.8vw,46px);letter-spacing:-.015em}
+.sec-h p{margin:10px 0 0;color:var(--mut);font-size:17px}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}}
+
+nav{padding-inline:max(5vw,16px);position:sticky;top:0;z-index:20;background:#ffffffeb;backdrop-filter:blur(10px);color:var(--ink);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:6px 20px;min-height:62px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin-right:auto;color:var(--ink);text-decoration:none}
+.logo{line-height:1.15;padding:8px 0}.logo small{display:block;font-size:12.5px;font-weight:500;color:var(--pri);margin-top:3px}
+nav a.l{color:var(--mut);text-decoration:none;font-weight:500;font-size:15px;padding:8px 2px;border-bottom:2px solid transparent}
+nav a.l:hover{color:var(--ink);border-color:var(--acc)}
+@media(max-width:860px){nav a.l:not(.k){display:none}}
+
+header{position:relative;overflow:hidden;background:radial-gradient(760px 460px at 92% 8%,#fff3b0 0,transparent 65%),radial-gradient(900px 620px at 62% 100%,#c9f3d8 0,transparent 65%),radial-gradient(700px 520px at 0 0,#d3f0f6 0,transparent 65%),#fbfffd}
+header .wrap{position:relative;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:clamp(28px,4vw,64px);align-items:center}
+.by{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:6px 14px 6px 6px;border-radius:99px;font-size:14px;color:var(--mut);margin-bottom:22px}
+.by b{width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:13px}
+.by i{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 #3ddc84;animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px #3ddc8400}}
+header h1{font-size:clamp(36px,4.8vw,56px);letter-spacing:-.025em;line-height:1.04}
+header p.tag{font-size:18px;color:var(--mut);max-width:32em;margin:20px 0 30px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.cta .ghost{background:#fff;color:var(--pri);border:1.5px solid #9fd8c4}
+.cta .ghost:hover{background:var(--pri2)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:34px;max-width:520px}
+.kpis div{background:#ffffffd9;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpis b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1;color:var(--pri)}
+.kpis span{font-size:13px;color:var(--mut)}
+.stage{position:relative;min-height:clamp(320px,38vw,480px)}
+.win{position:absolute;background:#fff;border-radius:14px;box-shadow:0 36px 70px -28px #0a909180,0 0 0 1px var(--line);overflow:hidden}
+.win .bar{display:flex;align-items:center;gap:7px;padding:9px 12px;background:#e6f7f0}
+.win .bar i{width:10px;height:10px;border-radius:50%;background:var(--blue)}.win .bar i+i{background:var(--green)}.win .bar i+i+i{background:#ffd93d}
+.win .bar span{margin-left:8px;background:#fff;border-radius:99px;padding:2px 12px;font-size:11px;color:#4a6069;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win img{display:block;width:100%}
+.w1{left:0;top:6%;width:84%;animation:drift 9s ease-in-out infinite}
+.w2{right:0;bottom:0;width:38%;animation:drift 7s ease-in-out infinite reverse;border-radius:18px}
+@keyframes drift{50%{transform:translateY(-12px)}}
+.chip{position:absolute;display:flex;gap:10px;align-items:center;background:#fff;color:var(--ink);border-radius:14px;padding:10px 14px 10px 10px;box-shadow:0 18px 36px -18px #0a909199,0 0 0 1px var(--line);font-size:13px;line-height:1.3;z-index:2}
+.chip img{width:38px;height:38px;border-radius:10px}
+.chip strong{display:block;font-size:14px}
+.c1{left:-10px;bottom:8%;animation:drift 6s ease-in-out infinite 1s}
+.c2{right:30%;top:-2%;background:var(--sun);color:var(--ink);padding-left:14px;box-shadow:0 18px 36px -18px #b99a1a99;animation:drift 5s ease-in-out infinite .4s}
+@media(max-width:900px){header .wrap{grid-template-columns:1fr}.c1{left:4px}.c2{right:4px;top:-18px}}
+
+.slogan{font-size:clamp(22px,2.4vw,30px);font-weight:600;letter-spacing:-.01em;color:var(--pri);margin:18px 0 0;line-height:1.2}
+header p.tag{margin-top:14px}
+.motto{background:linear-gradient(90deg,#e4f6fa,#e6f9ec 60%,#fffbe0);padding:clamp(48px,6vw,84px) 0 clamp(36px,4vw,56px);overflow:hidden;text-align:center}
+.motto p{margin:0 16px 18px;font-size:clamp(32px,5.4vw,68px);font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--pri)}
+.flow{display:block;overflow:visible;width:100%;height:clamp(90px,11vw,150px)}
+.flow path{fill:none;stroke:url(#pulse);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.strip{background:#fff;color:var(--ink);padding:18px max(5vw,16px);border-block:1px solid var(--line)}
+.strip .wrap{display:flex;gap:10px 28px;flex-wrap:wrap;justify-content:center;font-weight:600;font-size:15px}
+.strip span{display:flex;align-items:center;gap:8px}
+.strip .i{color:var(--teal)}
+
+#featured{background:var(--bg)}
+.prod{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-bottom:clamp(56px,7vw,110px)}
+.prod:last-child{margin-bottom:0}
+.prod.rev .viewer{order:2}
+@media(min-width:941px){.viewer{position:sticky;top:84px}}
+@media(max-width:940px){.prod{grid-template-columns:1fr}.prod.rev .viewer{order:0}}
+.viewer{position:relative;border-radius:22px;padding:clamp(12px,2vw,22px);background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 30px 60px -30px #0a909166}
+.screen{position:relative;border-radius:14px;overflow:hidden;background:#fff;aspect-ratio:16/10;cursor:zoom-in}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f4f8f9;opacity:0;transform:scale(1.03);transition:opacity .6s,transform .9s}
+.screen img.on{opacity:1;transform:none}
+.cap{display:flex;align-items:center;gap:10px;color:#fff;font-weight:600;font-size:15px;margin:14px 4px 10px;min-height:44px}
+.cap span{flex:1}
+.cap button{background:#ffffff26;color:#fff;width:44px;padding:0;font-size:20px}
+.cap button:hover{background:#ffffff40}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px;scroll-snap-type:x mandatory}
+.thumbs button{flex:none;width:92px;height:60px;padding:0;border-radius:9px;overflow:hidden;background:#fff;border:2px solid transparent;opacity:.65;scroll-snap-align:start}
+.thumbs button[aria-pressed=true]{border-color:#fff;opacity:1}
+.thumbs img{width:100%;height:100%;object-fit:cover;object-position:top left}
+.prog{height:3px;background:#ffffff33;border-radius:3px;margin:0 4px 10px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#fff}
+.prog i.run{animation:fill 5.5s linear forwards}
+@keyframes fill{to{width:100%}}
+.demo{font-size:12.5px;color:#fff;margin:8px 4px 0}
+.ph{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.ph img,.ph .ico{width:76px;height:76px;border-radius:20px;flex:none;box-shadow:0 12px 24px -12px #0a909180}
+.ph h3{font-size:clamp(26px,2.8vw,34px);letter-spacing:-.01em}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.tags span{background:var(--pri2);color:var(--hl);padding:3px 10px;border-radius:99px;font-weight:600}
+.tags span.new{background:var(--sun);color:var(--ink)}
+.lead{font-size:17px;margin:0 0 20px}
+.feats{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
+.feats li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:15.5px}
+.feats li::before{content:"";width:24px;height:24px;margin-top:1px;border-radius:8px;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.whatsnew{background:#fff9d9;border-radius:12px;padding:14px 16px;margin-bottom:20px;font-size:15px}
+.whatsnew b{color:var(--ink)}
+.getcard{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
+.getrow{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap}
+.getrow .cnt{margin-right:auto}
+.getrow .cnt b{font-size:32px;font-weight:800;line-height:1}
+.getrow .cnt span{display:block;font-size:13px;color:var(--mut)}
+.fname{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.req{font-size:14px;color:var(--mut)}
+.req b{color:var(--ink)}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links button{min-height:40px;font-size:14px}
+.note{font-size:13px;color:var(--mut)}
+/* catalog */
+#apps{background:var(--pri2)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tools input,.tools select{font:16px "Be Vietnam Pro",system-ui,sans-serif;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink)}
+.tools input{flex:1 1 240px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chips button{min-height:38px;font-size:14px;border:1.5px solid var(--line);background:transparent;border-radius:99px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px #0a909180}
+.top{display:flex;gap:14px;align-items:center}
+.ico{width:56px;height:56px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;overflow:hidden}
+.ico img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:18px;line-height:1.25}
+.meta{font-size:13px;color:var(--mut);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
+.meta b{font-weight:600;color:var(--hl);background:var(--pri2);padding:1px 8px;border-radius:6px}
+.card p.s{margin:0;color:var(--mut);flex:1}
+.foot{display:flex;align-items:center;gap:10px;border-top:1.5px dashed var(--line);padding-top:14px;flex-wrap:wrap}
+.cnt{margin-right:auto}
+.foot .cnt{display:flex;align-items:baseline;gap:6px}
+.foot .cnt b{font-size:26px;font-weight:800;line-height:1}
+.foot .cnt span{font-size:13px;color:var(--mut)}
+.own{display:flex;gap:6px}
+.own button{min-height:36px;font-size:13px;padding:0 12px}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:40px 24px;text-align:center;color:var(--mut);grid-column:1/-1}
+.empty h3{color:var(--ink);font-size:22px;margin-bottom:8px}
+@keyframes pop{40%{transform:scale(1.35);color:var(--acc)}}
+.pop{animation:pop .6s ease;display:inline-block}
+
+/* install */
+#install{background:linear-gradient(180deg,#fff,#eef9fb)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;counter-reset:s}
+.step{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:22px}
+.step b{width:44px;height:44px;border-radius:12px;background:var(--go);color:#fff;display:grid;place-items:center;font-size:19px;margin-bottom:14px}
+.step .i{width:24px;height:24px}
+.step strong{display:block;font-size:18px;margin-bottom:6px}
+.step p{margin:0;color:var(--mut);font-size:15px}
+.warn{margin-top:20px;background:#fff9d9;color:var(--ink);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start}
+.warn .i{width:40px;height:40px;padding:8px;border-radius:10px;background:var(--sun)}
+.warn p{margin:0;font-size:15px}
+
+/* stats */
+#stats{background:var(--bg)}
+.bars{display:grid;gap:12px}
+.bar2{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) 64px;gap:14px;align-items:center}
+.bar2 .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar2 .t{height:26px;background:var(--pri2);border-radius:8px;overflow:hidden}
+.bar2 .t i{display:block;height:100%;background:#12a3b8;border-radius:8px;transition:width .8s ease}
+.bar2:first-child .t i{background:linear-gradient(90deg,var(--teal),var(--green))}
+.bar2 .v{font-weight:800;font-size:18px;text-align:end}
+@media(max-width:560px){.bar2{grid-template-columns:minmax(0,1fr) 56px}.bar2 .t{grid-column:1/-1;grid-row:2}}
+
+/* faq + about */
+#faq{background:var(--pri2)}
+#faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,60px)}
+@media(max-width:860px){#faq .wrap{grid-template-columns:1fr}}
+.qa details{background:var(--card);border:1.5px solid var(--line);border-radius:14px;margin-bottom:10px}
+.qa summary{cursor:pointer;padding:16px 18px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.qa summary::after{content:"+";font-size:22px;line-height:1;color:var(--acc)}
+.qa details[open] summary::after{content:"–"}
+.qa p{margin:0;padding:0 18px 16px;color:var(--mut)}
+#about{background:var(--bg)}
+.sig{display:block;width:min(100%,260px);height:auto;margin:0 auto}
+#about .wrap{display:grid;grid-template-columns:260px minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,60px);align-items:center}
+@media(max-width:1000px){#about .wrap{grid-template-columns:1fr}}
+#aboutText{white-space:pre-line;color:var(--mut);font-size:17px;margin:16px 0 0}
+.contact{background:linear-gradient(135deg,#087a78,#0a8050);color:#fff;border-radius:20px;padding:28px;display:grid;gap:14px}
+.contact h3{font-size:24px}
+.contact p{margin:0;color:#fff}
+.contact .num{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:.01em;color:#fff}
+.contact a.btn{background:#fff;color:var(--pri);justify-self:start}
+footer{background:#fff;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* dialogs */
+dialog{border:0;border-radius:18px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0d3b3c99}
+#dZoom{width:min(1280px,calc(100vw - 24px));background:transparent}
+#dZoom img{display:block;width:100%;border-radius:12px;background:#fff}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;border-bottom:1.5px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.dh h3{font-size:20px}
+.db{padding:20px;display:grid;gap:14px}
+.db label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.db input,.db textarea,.db select{font:16px "Be Vietnam Pro",system-ui,sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);min-height:44px}
+.db textarea{min-height:90px;resize:vertical}
+.db label.chk{display:flex;align-items:center;gap:10px}
+.db label.chk input{width:22px;height:22px;min-height:0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.seg{display:flex;gap:6px;background:var(--pri2);padding:4px;border-radius:12px}
+.seg button{flex:1;min-height:40px;background:transparent;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0003}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:36px;height:36px;min-height:36px;padding:0;border-radius:10px;border:3px solid transparent}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.hint{font-size:13px;color:var(--mut);font-weight:400}
+.df{display:flex;justify-content:flex-end;gap:10px;padding:16px 20px;border-top:1.5px solid var(--line);flex-wrap:wrap}
+.pri{background:var(--pri);color:#fff}
+.err{color:var(--acc);font-size:14px;margin:0}
+.x{background:transparent;font-size:22px;padding:0 10px}
+.txt{white-space:pre-line;margin:0}
+.dsec h4{margin:0 0 6px;font-size:15px;color:var(--hl)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;transition:transform .3s;max-width:calc(100vw - 32px)}
+#toast.on{transform:translateX(-50%)}
+
+.thumbs::-webkit-scrollbar{height:6px}.thumbs::-webkit-scrollbar-thumb{background:#ffffff55;border-radius:3px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-web" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.500h.01"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 006 .5l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6-.5l-3 3a4 4 0 006 6l1-1"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="2"/><path d="M2.500 19h19"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.500L5 13.500h6l-1 8 8-11h-6z"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 12v8h16v-8M3 8h18v4H3zM12 8v12M12 8S7 8 7 5.500 11 3.500 12 8c1-4.500 5-5 5-2.500S12 8 12 8"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></symbol><symbol id="i-click" viewBox="0 0 24 24"><path d="M9 9l11 4-5 2-2 5zM5 3l1 2.500M3 7.500L5.500 8M10.500 3.500L10 6"/></symbol><symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9 5a2 2 0 014 0h5v5a2 2 0 010 4v5h-5a2 2 0 00-4 0H4v-5a2 2 0 000-4V5z"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4L2.500 20h19zM12 10v4.500M12 17.500h.01"/></symbol></svg>
+
+<nav>
+ <div class="wrap">
+  <a class="logo" href="#top"><img src="img/logo.png" width="48" height="48" alt=""><span><span id="navName">Kho ứng dụng</span><small lang="en">Simplifying complexity</small></span></a>
+  <a class="l k" href="#featured">Nổi bật</a>
+  <a class="l" href="#apps">Tất cả ứng dụng</a>
+  <a class="l" href="#install">Cài đặt</a>
+  <a class="l" href="#faq">Hỏi đáp</a>
+  <a class="l k" href="#about">Liên hệ</a>
+ </div>
+</nav>
+
+<header id="top" class="band">
+ <div class="wrap">
+  <div>
+   <div class="by"><b>ND</b><span>Phát triển bởi Nguyễn Dũng</span><i aria-hidden="true"></i></div>
+   <h1 id="heroName">Tiện ích cho trạm y tế, làm việc trên V20 nhanh và đúng hơn</h1>
+   <p class="slogan" lang="en">Simplifying complexity</p>
+   <p class="tag" id="heroTag">Những công cụ tôi tự viết để bớt thao tác lặp lại: gợi ý mã ICD-10, kiểm soát giờ kê đơn, ký bảng kê và đối chiếu số liệu với Cổng GDBHYT. Cài 1 click, miễn phí.</p>
+   <div class="cta"><a class="btn dl big" href="#featured"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Xem và tải ứng dụng</a><a class="btn ghost" href="#install"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Cách cài đặt</a></div>
+   <div class="kpis">
+    <div><b id="kTotal">–</b><span>lượt tải về</span></div>
+    <div><b id="kApps">0</b><span>ứng dụng</span></div>
+    <div><b>0đ</b><span>miễn phí</span></div>
+   </div>
+  </div>
+  <div class="stage" aria-hidden="true">
+   <div class="win w1"><div class="bar"><i></i><i></i><i></i><span>Đối chiếu BHYT · V20 ↔ Cổng GDBHYT</span></div><img src="img/bhyt-kq.jpg" alt=""></div>
+   <div class="win w2"><img src="img/icd-tra-cuu.webp" alt=""></div>
+   <div class="chip c1"><img src="img/icon-icd.svg" alt=""><div><strong>ICD-10 2026</strong>Gợi ý mã ngay khi gõ</div></div>
+   <div class="chip c2"><div><strong>1 click</strong>cài đặt tự động</div></div>
+  </div>
+ </div>
+</header>
+<div class="strip"><div class="wrap"><span><svg class="i" aria-hidden="true"><use href="#i-web"/></svg>Chạy trên V20</span><span><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>Kết nối Cổng GDBHYT</span><span><svg class="i" aria-hidden="true"><use href="#i-laptop"/></svg>Google Chrome &amp; Cốc Cốc</span><span><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg>Cài 1 click, tự gỡ bản cũ</span><span><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg>Miễn phí</span></div></div>
+
+<section id="featured" class="band">
+ <div class="wrap">
+  <div class="sec-h rv"><h2>Ứng dụng nổi bật</h2><p>Hai bộ công cụ mới nhất, mỗi bộ gộp nhiều tiện ích lẻ trước đây vào một bộ cài duy nhất.</p></div>
+  <div id="feat"></div>
+ </div>
+</section>
+
+<section id="apps" class="band">
+ <div class="wrap">
+  <div class="sec-h rv"><h2>Tất cả ứng dụng</h2><p id="appsSub">Đang tải danh sách…</p></div>
+  <div class="tools">
+   <input id="q" type="search" placeholder="Tìm theo tên hoặc mô tả…" aria-label="Tìm ứng dụng">
+   <select id="sort" aria-label="Sắp xếp"><option value="dl">Tải nhiều nhất</option><option value="new">Mới cập nhật</option><option value="az">Tên A–Z</option></select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<section id="install" class="band">
+ <div class="wrap">
+  <div class="sec-h rv"><h2>Cài đặt trong 4 bước</h2><p>Mọi bộ cài đều là tệp .bat chạy 1 click trên Windows, tự gỡ bản cũ và mở trang hướng dẫn bước cuối.</p></div>
+  <div class="steps rv">
+   <div class="step"><b><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></b><strong>1. Tải bộ cài</strong><p>Bấm nút đỏ “Tải về” ở ứng dụng cần dùng. Tệp được lưu vào thư mục Tải xuống.</p></div>
+   <div class="step"><b><svg class="i" aria-hidden="true"><use href="#i-click"/></svg></b><strong>2. Nháy đúp tệp .bat</strong><p>Bộ cài chép tiện ích vào ổ C, dọn bản cũ và chép sẵn đường dẫn thư mục.</p></div>
+   <div class="step"><b><svg class="i" aria-hidden="true"><use href="#i-puzzle"/></svg></b><strong>3. Nạp vào trình duyệt</strong><p>Trên trang Tiện ích: bật Chế độ nhà phát triển → Tải tiện ích đã giải nén → Ctrl+V → Chọn thư mục.</p></div>
+   <div class="step"><b><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg></b><strong>4. Mở V20 và dùng</strong><p>Tải lại trang v20.ytecoso.vn (F5). Lần sau cập nhật chỉ cần chạy lại bộ cài.</p></div>
+  </div>
+  <div class="warn rv"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><p><strong>Windows báo “Windows protected your PC”?</strong> Đây là cảnh báo chung cho tệp tải từ Internet chưa có chữ ký số. Bấm <b>More info</b> → <b>Run anyway</b> để chạy. Nếu trình duyệt hỏi giữ tệp, chọn <b>Giữ lại</b>.</p></div>
+ </div>
+</section>
+
+<section id="stats" class="band">
+ <div class="wrap">
+  <div class="sec-h rv"><h2 id="statsTitle">Lượt tải theo ứng dụng</h2><p>Số liệu do GitHub đếm tự động mỗi khi có người tải bộ cài.</p></div>
+  <div class="bars" id="bars"></div>
+  <p class="note" style="margin-top:18px">Số trên trang có thể chậm vài phút so với thực tế.</p>
+ </div>
+</section>
+
+<section id="faq" class="band">
+ <div class="wrap">
+  <div class="sec-h rv" style="display:block"><h2>Câu hỏi thường gặp</h2><p>Chưa thấy câu trả lời? Nhắn Zalo ở phần Liên hệ bên dưới.</p></div>
+  <div class="qa rv">
+   <details><summary>Các tiện ích có mất phí không?</summary><p>Không. Tất cả được phát hành miễn phí để dùng trong công việc ở trạm y tế.</p></details>
+   <details><summary>Tiện ích có đọc dữ liệu ở trang web khác không?</summary><p>Mỗi tiện ích chỉ được cấp quyền chạy trên các trang nó cần: phần mềm V20 (ytecoso.vn), Cổng GDBHYT và trang tra cứu ICD-10 của tiện ích. Các trang khác bạn mở không bị đụng tới.</p></details>
+   <details><summary>Máy dùng Cốc Cốc thì có cài được không?</summary><p>Được. Bộ cài tự nhận Google Chrome và Cốc Cốc. Bộ ICD-10 còn dùng được Microsoft Edge nếu máy không có hai trình duyệt kia.</p></details>
+   <details><summary>Cập nhật lên bản mới thế nào?</summary><p>Tải bộ cài mới và chạy lại. Bộ cài tự xoá bản cũ, giữ lại cài đặt quan trọng như ảnh chữ ký, họ tên, PIN, cấu hình giờ khám và thư mục file Excel đã xuất. Bộ Đối chiếu BHYT 3.0.0 còn kiểm tra tệp trước: nếu tệp tải về bị hỏng thì bản cũ vẫn giữ nguyên.</p></details>
+   <details><summary>Gỡ bỏ thế nào?</summary><p>ICD-10 &amp; Giờ kê đơn: chạy GoBo_CuocSongDeDang.bat trong thư mục C:\CuocSongDeDang. Đối chiếu BHYT: bấm “Gỡ bỏ” ở thẻ tiện ích trong trang chrome://extensions rồi xoá thư mục C:\TienIch_YTe\DoiChieu_BHYT.</p></details>
+   <details><summary>Chữ ký Quản Lý có xuất hiện trong file “Xuất Pdf” của V20 không?</summary><p>Không. Chữ ký chỉ có trên bản PDF đang xem, in hoặc tải trên máy này. Các nút Xuất Pdf và Xuất XML của V20 tạo lại file từ máy chủ nên không có chữ ký.</p></details>
+  </div>
+ </div>
+</section>
+
+<section id="about" class="band">
+ <div class="wrap">
+  <img class="sig rv" src="img/logo-full.webp" width="900" height="1133" loading="lazy" alt="Logo Nguyễn Dũng, Simplifying complexity">
+  <div class="rv">
+   <h2>Về tác giả</h2>
+   <p id="aboutText">Tôi là Nguyễn Dũng. Tôi viết các công cụ nhỏ này để giảm thao tác lặp lại khi làm việc trên phần mềm y tế cơ sở: kiểm tra mã bệnh, giờ kê đơn, thẻ bảo hiểm, chữ ký và đối chiếu số liệu với cổng BHYT. Mọi góp ý đều được đọc và sửa trong bản tiếp theo.</p>
+  </div>
+  <div class="contact rv">
+   <h3>Góp ý, báo lỗi</h3>
+   <p id="contactLbl">Nhắn Zalo cho tác giả</p>
+   <span class="num" id="contactNum">0369 090 996</span>
+   <a class="btn" id="contactLink" href="https://zalo.me/0369090996" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>Mở Zalo</a>
+  </div>
+ </div>
+</section>
+<section class="motto"><div class="wrap"><p lang="en">Simplifying complexity</p></div><svg class="flow" viewBox="0 0 1200 160" aria-hidden="true"><defs><linearGradient id="pulse" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0"><stop stop-color="#0a86c8"/><stop offset=".45" stop-color="#0a9091"/><stop offset=".7" stop-color="#22bf63"/><stop offset="1" stop-color="#ffe15a"/></linearGradient></defs><path d="M-4000 80H470c14 0 18-22 28-22s16 48 27 48 24-94 37-94 24 136 38 136 24-90 36-90 14 22 30 22H5200"/></svg></section>
+<footer class="band" style="padding-block:24px"><div class="wrap"><span id="footName">Kho ứng dụng cá nhân · Nguyễn Dũng</span><span>Phần mềm phát hành miễn phí.</span></div></footer>
+
+<dialog id="dInfo"><div class="dh"><h3 id="iName"></h3><button class="x" type="button" data-close aria-label="Đóng">×</button></div><div class="db" id="iBody"></div><div class="df" id="iFoot"></div></dialog>
+<dialog id="dZoom"><img id="zImg" alt=""><div style="text-align:center;margin-top:10px"><button type="button" data-close>Đóng</button></div></dialog>
+<div id="toast" role="status"></div>
+
+<script src="apps.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=['#0b5c73','#e8251a','#1b4fd8','#c2185b','#d9821e','#6a4bc4','#0f8fa8','#2b3a42'];
+const fmt=n=>Number(n||0).toLocaleString('vi-VN');
+const day=t=>t?new Date(t).toLocaleDateString('vi-VN'):'';
+const size=b=>!b?'':b<1048576?(b/1024).toFixed(0)+' KB':(b/1048576).toFixed(1)+' MB';
+const initials=n=>String(n||'?').trim().split(/\s+/).filter(w=>/[\p{L}\d]/u.test(w[0])).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const safeLink=u=>/^https:\/\//i.test(u||'')?u:'';
+const blob=p=>encodeURI(p);
+/* Kho GitHub: lấy từ apps.js, nếu để trống thì suy ra từ địa chỉ ten.github.io/kho/ */
+const REPO=window.REPO||(()=>{const m=location.hostname.match(/^([\w-]+)\.github\.io$/i);return m?m[1]+'/'+(location.pathname.split('/').filter(s=>s&&!s.includes('.'))[0]||location.hostname):''})();
+
+let apps=(window.APPS||[]).slice(),tot={},loaded=false;
+let q='',cat='',sort='dl';
+const num=id=>loaded?fmt(tot[id]):'–';
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3600)}
+function icon(a){
+ if(a.iconId)return `<div class="ico"><img alt="" src="${blob(a.iconId)}"></div>`;
+ const c=COLORS.includes(a.color)?a.color:COLORS[0];
+ return `<div class="ico" style="background:${c}">${esc(initials(a.name))}</div>`;
+}
+function href(a){return safeLink(a.link)||(a.tag&&a.fileName&&REPO?`https://github.com/${REPO}/releases/download/${encodeURIComponent(a.tag)}/${encodeURIComponent(a.fileName)}`:'')}
+function hasFile(a){return !!href(a)}
+function dlBtn(a,cls){return hasFile(a)?`<a class="btn dl ${cls||''}" data-dl="${esc(a.id)}" href="${esc(href(a))}"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Tải về</a>`:`<span class="btn dl ${cls||''}" aria-disabled="true">Sắp có</span>`}
+const feats=a=>Array.isArray(a.feats)?a.feats.filter(Boolean):String(a.feats||'').split('\n').map(s=>s.trim()).filter(Boolean);
+const isNew=a=>a.updated&&Date.now()-a.updated<45*864e5;
+
+const GRAD={'doi-chieu-bhyt':['#07827b','#25b765'],'icd10-giokedon':['#0a6fba','#12a3b8']};
+const view={};
+function renderFeat(){
+ const list=apps.filter(a=>a.featured).sort((a,b)=>(b.updated||0)-(a.updated||0));
+ $('#featured').classList.toggle('hide',!list.length);
+ const sig=JSON.stringify(list.map(a=>[a.id,a.ver,a.shots,a.caps,a.desc,a.feats,a.news,a.req,a.fileName,a.link]));
+ if(sig===renderFeat.sig){list.forEach(a=>document.querySelectorAll(`[data-c="${CSS.escape(a.id)}"]`).forEach(el=>el.textContent=num(a.id)));return}
+ renderFeat.sig=sig;
+ $('#feat').innerHTML=list.map((a,i)=>{
+  const shots=(a.shots||[]).filter(Boolean),caps=a.caps||[],fs=feats(a),g=GRAD[a.id]||(i%2?['#0a6fba','#12a3b8']:['#07827b','#25b765']);
+  const id=esc(a.id);
+  const viewer=shots.length?`<div class="viewer rv" style="--c1:${g[0]};--c2:${g[1]}">
+    <div class="screen" data-zoomv="${id}" role="img" aria-label="Ảnh minh họa ${esc(a.name)}">${shots.map((s,k)=>`<img ${k?'loading="lazy"':''} class="${k?'':'on'}" src="${blob(s)}" alt="">`).join('')}</div>
+    <div class="cap"><span id="cap-${id}">${esc(caps[0]||'')}</span>${shots.length>1?`<button type="button" data-go="${id}" data-dir="-1" aria-label="Ảnh trước">‹</button><button type="button" data-go="${id}" data-dir="1" aria-label="Ảnh sau">›</button>`:''}</div>
+    ${shots.length>1?`<div class="prog"><i id="pg-${id}"></i></div><div class="thumbs">${shots.map((s,k)=>`<button type="button" data-th="${id}" data-k="${k}" aria-pressed="${!k}" aria-label="Ảnh ${k+1}: ${esc(caps[k]||'')}"><img loading="lazy" src="${blob(s)}" alt=""></button>`).join('')}</div>`:''}
+    <p class="demo">Ảnh minh họa dùng dữ liệu mẫu · bấm ảnh để phóng to</p></div>`:`<div class="viewer rv" style="--c1:${g[0]};--c2:${g[1]}"><div class="screen" style="display:grid;place-items:center;cursor:default">${icon(a)}</div></div>`;
+  return `<article class="prod ${i%2?'rev':''}">${viewer}
+   <div class="rv">
+    <div class="ph">${a.iconId?`<img alt="" src="${blob(a.iconId)}">`:icon(a)}<div><h3>${esc(a.name)}</h3><div class="tags">${a.ver?`<span>Phiên bản ${esc(a.ver)}</span>`:''}${isNew(a)?'<span class="new">Mới cập nhật</span>':''}${a.cat?`<span>${esc(a.cat)}</span>`:''}</div></div></div>
+    <p class="lead">${esc(a.desc||a.short||'')}</p>
+    ${fs.length?`<ul class="feats">${fs.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
+    ${a.news?`<div class="whatsnew"><b>Có gì mới.</b> ${esc(String(a.news).replace(/^Phiên bản [\d.]+:\s*/,''))}</div>`:''}
+    <div class="getcard">
+     <div class="getrow">${dlBtn(a,'big')}<div class="cnt"><b data-c="${id}">${num(a.id)}</b><span>lượt tải</span></div></div>
+     ${a.fileName?`<div class="fname">${esc(a.fileName)} · ${size(a.fileSize)}${a.updated?' · cập nhật '+day(a.updated):''}</div>`:''}
+     ${a.req?`<div class="req"><b>Yêu cầu:</b> ${esc(a.req)}</div>`:''}
+     <div class="links"><button type="button" data-info="${id}"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Hướng dẫn cài đặt</button></div>
+    </div>
+   </div></article>`}).join('');
+ list.forEach(a=>{view[a.id]={k:0,n:(a.shots||[]).filter(Boolean).length,caps:a.caps||[],stop:false};kick(a.id)});
+ reveal();
+}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function show(id,k){
+ const v=view[id];if(!v||!v.n)return;
+ v.k=(k+v.n)%v.n;
+ const imgs=document.querySelectorAll(`[data-zoomv="${CSS.escape(id)}"] img`);imgs.forEach((im,j)=>im.classList.toggle('on',j===v.k));
+ document.querySelectorAll(`[data-th="${CSS.escape(id)}"]`).forEach((b,j)=>{b.setAttribute('aria-pressed',j===v.k);if(j===v.k&&v.user)b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})});
+ const c=document.getElementById('cap-'+id);if(c)c.textContent=v.caps[v.k]||'';
+ kick(id);
+}
+function kick(id){
+ const v=view[id];if(!v)return;clearTimeout(v.t);
+ const p=document.getElementById('pg-'+id);
+ if(p){p.classList.remove('run');void p.offsetWidth}
+ if(v.n<2||v.stop||RM)return;
+ if(p)p.classList.add('run');
+ v.t=setTimeout(()=>{if(v.vis!==false)show(id,v.k+1);else kick(id)},5500);
+}
+const rvObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target)}}),{threshold:.12});
+function reveal(){document.querySelectorAll('.rv:not(.in)').forEach(el=>rvObs.observe(el))}
+const shown={};
+function countTo(el,n){
+ const from=shown[el.id]||0;shown[el.id]=n;
+ if(RM||from===n){el.textContent=fmt(n);return}
+ const t0=performance.now(),d=900;
+ const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-(1-p)**3;el.textContent=fmt(Math.round(from+(n-from)*e));if(p<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+
+function renderChips(){
+ const cats=[...new Set(apps.map(a=>a.cat).filter(Boolean))];
+ if(cat&&!cats.includes(cat))cat='';
+ $('#chips').innerHTML=cats.length<2?'':['',...cats].map(c=>`<button type="button" data-cat="${esc(c)}" aria-pressed="${c===cat}">${c?esc(c):'Tất cả'}</button>`).join('');
+}
+
+function render(){
+ const total=Object.values(tot).reduce((s,v)=>s+v,0);
+ 
+ if(loaded)countTo($('#kTotal'),total);
+ countTo($('#kApps'),apps.length);
+ renderFeat();renderChips();
+ const ql=q.toLowerCase();
+ let list=apps.filter(a=>(!cat||a.cat===cat)&&(!ql||[a.name,a.short,a.desc,a.cat,feats(a).join(' ')].join(' ').toLowerCase().includes(ql)));
+ list.sort(sort==='az'?(a,b)=>String(a.name).localeCompare(String(b.name),'vi'):sort==='new'?(a,b)=>(b.updated||0)-(a.updated||0):(a,b)=>(tot[b.id]||0)-(tot[a.id]||0)||(b.updated||0)-(a.updated||0));
+ $('#appsSub').textContent=apps.length?`${apps.length} ứng dụng · cập nhật gần nhất ${day(Math.max(...apps.map(a=>a.updated||0)))}`:'Chưa có ứng dụng nào.';
+ const g=$('#grid');
+ if(!apps.length)g.innerHTML=`<div class="empty"><h3>Kho đang trống</h3><p>Chưa có ứng dụng nào được đăng.</p></div>`;
+ else if(!list.length)g.innerHTML=`<div class="empty"><h3>Không tìm thấy</h3><p>Thử từ khóa khác.</p></div>`;
+ else g.innerHTML=list.map(a=>`<article class="card">
+  <div class="top">${icon(a)}<div><h3>${esc(a.name)}</h3><div class="meta">${a.ver?`<b>v${esc(a.ver)}</b>`:''}${a.cat?`<span>${esc(a.cat)}</span>`:''}${a.updated?`<span>· ${day(a.updated)}</span>`:''}</div></div></div>
+  <p class="s">${esc(a.short||'')}</p>
+  <div class="foot"><div class="cnt"><b data-c="${esc(a.id)}">${num(a.id)}</b><span>lượt tải</span></div>
+   <button type="button" data-info="${esc(a.id)}">Chi tiết</button>${dlBtn(a)}</div>
+ </article>`).join('');
+ const ranked=[...apps].sort((a,b)=>(tot[b.id]||0)-(tot[a.id]||0));
+ const max=Math.max(1,...ranked.map(a=>tot[a.id]||0));
+ const top=ranked[0];
+ $('#statsTitle').textContent=top&&tot[top.id]?`${top.name} được tải nhiều nhất`:'Lượt tải theo ứng dụng';
+ $('#bars').innerHTML=ranked.map(a=>`<div class="bar2"><span class="n">${esc(a.name)}</span><span class="t"><i style="width:${((tot[a.id]||0)/max*100).toFixed(1)}%"></i></span><span class="v">${num(a.id)}</span></div>`).join('');
+}
+
+function showInfo(id){
+ const a=apps.find(x=>x.id===id);if(!a)return;
+ $('#iName').textContent=a.name;
+ const sec=(t,v)=>v?`<div class="dsec"><h4>${t}</h4><p class="txt">${esc(v)}</p></div>`:'';
+ const fs=feats(a);
+ $('#iBody').innerHTML=`<div class="top">${icon(a)}<div><div class="meta">${a.ver?`<b>v${esc(a.ver)}</b>`:''}${a.cat?`<span>${esc(a.cat)}</span>`:''}</div>
+  <p style="margin:6px 0 0"><strong style="font-size:22px">${num(a.id)}</strong> lượt tải</p></div></div>
+  ${sec('Giới thiệu',a.desc||a.short)}${fs.length?sec('Tính năng',fs.map(f=>'• '+f).join('\n')):''}${sec('Hỗ trợ',a.plat)}${sec('Yêu cầu',a.req)}${sec('Hướng dẫn cài đặt',a.guide)}${sec('Có gì mới',a.news)}
+  <p class="hint">${a.fileName?esc(a.fileName)+' · '+size(a.fileSize)+' · ':''}Cập nhật ${day(a.updated)}</p>`;
+ $('#iFoot').innerHTML=hasFile(a)?dlBtn(a):'<span class="hint">Tệp đang được chuẩn bị.</span>';
+ $('#dInfo').showModal();
+}
+
+document.addEventListener('click',e=>{
+ const z=e.target.closest('[data-zoomv]');if(z){const v=view[z.dataset.zoomv];const im=z.querySelectorAll('img')[v?v.k:0];if(im){$('#zImg').src=im.src;$('#zImg').alt=v?.caps[v.k]||'';if(v){v.stop=true;kick(z.dataset.zoomv)}$('#dZoom').showModal()}return}
+ const t=e.target.closest('button,a');if(!t)return;
+ if(t.hasAttribute('data-close')){t.closest('dialog').close();return}
+ if(t.dataset.dl){toast('Đang tải bộ cài. Xong thì nháy đúp tệp .bat để cài');return}
+ if(t.dataset.info){showInfo(t.dataset.info);return}
+ if(t.dataset.go){const v=view[t.dataset.go];if(v){v.stop=true;v.user=true;show(t.dataset.go,v.k+Number(t.dataset.dir))}return}
+ if(t.dataset.th){const v=view[t.dataset.th];if(v){v.stop=true;v.user=true;show(t.dataset.th,Number(t.dataset.k))}return}
+ if(t.dataset.cat!==undefined&&t.closest('#chips')){cat=t.dataset.cat;render();return}
+});
+document.addEventListener('keydown',e=>{const v=e.target.closest?.('.viewer');const id=v?.querySelector('[data-zoomv]')?.dataset.zoomv;if(id&&view[id]&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();view[id].stop=true;view[id].user=true;show(id,view[id].k+(e.key==='ArrowLeft'?-1:1))}});
+const visObs=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.querySelector('[data-zoomv]')?.dataset.zoomv;if(id&&view[id])view[id].vis=e.isIntersecting}));
+new MutationObserver(()=>document.querySelectorAll('.viewer:not([data-o])').forEach(v=>{v.dataset.o=1;visObs.observe(v)})).observe(document.getElementById('feat'),{childList:true});
+$('#q').addEventListener('input',e=>{q=e.target.value;render()});
+$('#sort').addEventListener('change',e=>{sort=e.target.value;try{localStorage.setItem('kud-sort',sort)}catch(x){}render()});
+try{const s=localStorage.getItem('kud-sort');if(s){sort=s;$('#sort').value=s}}catch(x){}
+render();reveal();
+
+/* Lượt tải: cộng mọi phiên bản của một ứng dụng (tên thẻ phát hành dạng <id>-v<phiên bản>) */
+(async()=>{
+ const use=rs=>{const t={};for(const x of rs)for(const a of apps)if(x.tag.startsWith(a.id+'-v'))t[a.id]=(t[a.id]||0)+x.n;tot=t;loaded=true;render()};
+ let old=null;try{old=JSON.parse(localStorage.getItem('kud-dl'))}catch(x){}
+ if(old&&Date.now()-old.t<6e5){use(old.r);return}
+ if(!REPO)return;
+ try{
+  const rs=[];
+  for(let p=1;p<=5;p++){
+   const r=await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100&page=${p}`);
+   if(!r.ok)throw 0;
+   const j=await r.json();for(const x of j)rs.push({tag:x.tag_name,n:x.assets.reduce((s,f)=>s+f.download_count,0)});
+   if(j.length<100)break;
+  }
+  use(rs);try{localStorage.setItem('kud-dl',JSON.stringify({t:Date.now(),r:rs}))}catch(x){}
+ }catch(x){if(old)use(old.r)}
+})();
+}
+</script>
+
+</body>
+</html>

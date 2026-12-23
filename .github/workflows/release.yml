@@ -1,0 +1,21 @@
+# Mỗi thư mục installers/<id>-v<phiên bản>/ thành một bản phát hành, để GitHub đếm lượt tải.
+name: Phát hành bộ cài
+on:
+  push:
+    branches: [main]
+    paths: ['installers/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for d in installers/*/; do
+            tag=$(basename "$d")
+            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" "$d"* --title "$tag" --notes "Tải bộ cài .bat bên dưới, nháy đúp để cài."
+          done
