@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Trả lời chat · Cuộc Sống Dễ Dàng</title>
+<link rel="icon" href="img/logo.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<style>
+:root{--ink:#0d3b3c;--mut:#4b6b6b;--pri:#087a78;--pri2:#eaf8f2;--line:#d2eadf;--red:#b3201a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;color:var(--ink);background:#fbfffd;font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:var(--pri2);font-weight:600;cursor:pointer}
+button.go{background:linear-gradient(100deg,#087a78,#0a8050);color:#fff}
+button.del{background:none;color:var(--red)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #0a8050;outline-offset:2px}
+header{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0 auto 0 0}
+header label{display:flex;align-items:center;gap:8px;font-weight:600}
+header input{width:20px;height:20px;accent-color:var(--pri)}
+#gate{margin:auto;padding:24px;max-width:460px;text-align:center}
+#gate img{width:96px}#gate h2{margin:12px 0 6px}#gate p{color:var(--mut);margin:0 0 18px}
+#msg{color:var(--red);min-height:24px;margin-top:14px;overflow-wrap:anywhere}
+#app{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr)}
+#list{overflow-y:auto;border-right:1px solid var(--line);background:#fff}
+#list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;min-height:64px;padding:10px 16px;border-radius:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-weight:400}
+#list button[aria-current=true]{background:var(--pri2)}
+#list b,#list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list span,#list time{color:var(--mut);font-size:13px}
+#list .new b,#list .new span{font-weight:800;color:var(--ink)}
+#list i{font-style:normal;justify-self:end;align-self:center;width:11px;height:11px;border-radius:50%;background:#22bf63}
+.empty{padding:32px 20px;color:var(--mut);text-align:center;margin:auto}
+#talk{display:flex;flex-direction:column;min-height:0}
+#who{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:10px 16px;border-bottom:1px solid var(--line);background:#fff}
+#who b{font-size:17px}#who a{color:var(--pri)}#who .del{margin-left:auto}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:min(78%,620px);padding:8px 13px;border-radius:14px;background:#fff;border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}
+.m.me{align-self:flex-end;background:#d9f3e6;border-color:#bfe6d3}
+.m.buzz{color:#c40000;font-weight:800}
+.m time{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+#f{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);background:#fff}
+#f textarea{flex:1;resize:none;height:46px;padding:10px 12px;border:1.5px solid #9fd8c4;border-radius:10px;font-size:16px}
+#f .bz{color:#c40000}
+#back{display:none}
+dialog{border:0;border-radius:16px;padding:22px;max-width:400px;color:inherit}dialog::backdrop{background:#0d3b3c99}
+dialog p{margin:0 0 16px}dialog div{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:760px){#app{grid-template-columns:1fr}#app.in #list,#app:not(.in) #talk{display:none}#back{display:block}#f .bz{padding:0 10px}}
+</style>
+</head>
+<body>
+<header id="top" hidden>
+ <h1>Trả lời chat</h1><span id="net"></span>
+ <label><input type="checkbox" id="on">Đang trực tuyến</label>
+ <button type="button" id="noti">Bật thông báo</button><button type="button" id="out">Đăng xuất</button>
+</header>
+<main id="gate">
+ <img src="img/logo.png" alt=""><h2>Trả lời chat</h2>
+ <p>Trang này chỉ dành cho chủ trang. Đăng nhập bằng tài khoản Google đã khai trong quy tắc Firebase.</p>
+ <button type="button" class="go" id="in" disabled>Đăng nhập bằng Google</button>
+ <div id="msg" role="alert">Đang kết nối...</div>
+</main>
+<main id="app" hidden>
+ <nav id="list" aria-label="Danh sách khách"></nav>
+ <section id="talk">
+  <p class="empty" id="none">Chọn một khách để xem và trả lời.</p>
+  <div id="who" hidden><button type="button" id="back">‹ Danh sách</button><b id="wName"></b><a id="wPhone"></a><a id="wZalo" target="_blank" rel="noopener">Zalo</a><a id="wMail"></a><button type="button" class="del" id="del">Xóa cuộc chat</button></div>
+  <div id="log" role="log" aria-live="polite" hidden></div>
+  <form id="f" hidden><textarea id="t" maxlength="1000" placeholder="Nhập câu trả lời, Enter để gửi" aria-label="Câu trả lời"></textarea><button type="button" class="bz" id="bz">BUZZ!!</button><button class="go">Gửi</button></form>
+ </section>
+</main>
+<dialog id="ask"><p id="askT"></p><div><button type="button" id="no">Giữ lại</button><button type="button" class="del" id="yes">Xóa</button></div></dialog>
+
+<script src="chat-config.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),C=window.CHAT_CONFIG;
+let db,auth,chats={},cur='',first=true,q=null,drafts={},conn=false,known={};
+const now=()=>firebase.database.ServerValue.TIMESTAMP;
+const say=t=>{$('msg').textContent=t};
+const when=t=>t?new Date(t).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const isNew=c=>c.last?.from==='khach'&&c.last.t>(c.seen||0);
+
+function beep(){try{const a=beep.c||(beep.c=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch(e){}}
+function alertNew(c){beep();if(document.hidden&&window.Notification?.permission==='granted')try{const n=new Notification(c.info?.name||'Khách',{body:c.last.text,icon:'img/logo.png',tag:'chat'});n.onclick=()=>{focus();n.close()}}catch(e){}}
+
+function list(){
+ const ids=Object.keys(chats).sort((a,b)=>(chats[b].last?.t||0)-(chats[a].last?.t||0)),n=ids.filter(i=>isNew(chats[i])).length;
+ document.title=(n?'('+n+') ':'')+'Trả lời chat · Cuộc Sống Dễ Dàng';
+ if(!ids.length){const p=document.createElement('p');p.className='empty';p.textContent='Chưa có khách nào nhắn tin.';$('list').replaceChildren(p);return}
+ $('list').replaceChildren(...ids.map(id=>{
+  const c=chats[id],b=document.createElement('button'),nm=document.createElement('b'),tm=document.createElement('time'),tx=document.createElement('span');
+  b.type='button';b.dataset.id=id;b.setAttribute('aria-current',id===cur);nm.textContent=c.info?.name||'Khách';tm.textContent=when(c.last?.t);tx.textContent=(c.last?.from==='admin'?'Bạn: ':'')+(c.last?.text||'');
+  b.append(nm,tm,tx);if(isNew(c)){b.className='new';const i=document.createElement('i');i.title='Tin mới';b.append(i)}
+  return b}));
+}
+function talk(){
+ const c=chats[cur],has=!!c;
+ if(!has)cur='';
+ $('app').classList.toggle('in',has);$('none').hidden=has;for(const k of['who','log','f'])$(k).hidden=!has;
+ if(!has)return;
+ const p=c.info?.phone||'',m=c.info?.email||'';
+ $('wName').textContent=c.info?.name||'Khách';$('wPhone').textContent=p;$('wPhone').href='tel:'+p;
+ $('wZalo').hidden=!p;$('wZalo').href='https://zalo.me/'+encodeURIComponent(p.replace(/^\+?84/,'0'));$('wMail').textContent=m;$('wMail').href='mailto:'+encodeURIComponent(m).replace('%40','@');
+ const L=$('log'),end=L.dataset.id!==cur||L.scrollHeight-L.scrollTop-L.clientHeight<90;
+ L.dataset.id=cur;
+ L.replaceChildren(...Object.entries(c.messages||{}).sort((a,b)=>a[1].t-b[1].t||(a[0]<b[0]?-1:1)).map(([,x])=>{
+  const d=document.createElement('div'),t=document.createElement('time');d.className='m'+(x.from==='admin'?' me':'')+(x.kind==='buzz'?' buzz':'');t.textContent=when(x.t);d.append(x.kind==='buzz'?'BUZZ!!':x.text,t);return d}));
+ if(end)L.scrollTop=L.scrollHeight;
+ if(isNew(c)&&!document.hidden)db.ref('chats/'+cur+'/seen').set(now()).catch(()=>{});
+}
+function pick(id){if(cur)drafts[cur]=$('t').value;cur=id;$('t').value=drafts[id]||'';list();talk();if(id)$('t').focus()}
+
+function listen(){
+ q=db.ref('chats').orderByChild('last/t').limitToLast(100);first=true;
+ q.on('value',s=>{
+  chats={};s.forEach(x=>{const v=x.val();if(v.last)chats[x.key]=v});
+  for(const id in chats){const c=chats[id],k=c.last.from==='khach'?c.last.t:0;if(!first&&k>(known[id]||0)+1500)alertNew(c);if(k)known[id]=Math.max(k,known[id]||0)}
+  first=false;$('gate').hidden=true;$('top').hidden=$('app').hidden=false;list();talk();
+ },()=>{say('Tài khoản '+(auth.currentUser?.email||'')+' không có quyền xem chat. Hãy đăng nhập đúng tài khoản đã khai trong quy tắc Firebase.');auth.signOut()});
+}
+/* Trạng thái trực tuyến: tự tắt khi đóng trang hoặc mất mạng */
+const want=()=>{try{return localStorage.getItem('chat-on')!=='0'}catch(e){return true}};
+function presence(){
+ if(!auth.currentUser||!conn)return;
+ const r=db.ref('public/online');
+ r.onDisconnect().set(false).then(()=>r.set(want())).catch(()=>{});
+}
+async function send(kind,text){
+ const id=cur,r=db.ref('chats/'+id),k=r.child('messages').push().key;
+ await r.update({['messages/'+k]:{from:'admin',kind,text,t:now()},last:{from:'admin',text:text.slice(0,80),t:now()}});
+}
+function fail(){$('net').textContent='Chưa gửi được, hãy thử lại'}
+
+$('f').addEventListener('submit',async e=>{e.preventDefault();const id=cur,text=$('t').value.trim();if(!text||!id)return;$('t').value='';drafts[id]='';$('t').focus();try{await send('msg',text)}catch(x){fail();if(cur===id&&!$('t').value)$('t').value=text;else drafts[id]=text}});
+$('t').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}});
+$('bz').addEventListener('click',()=>{$('bz').disabled=true;setTimeout(()=>{$('bz').disabled=false},8000);send('buzz','BUZZ!!').catch(fail)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)});
+$('back').addEventListener('click',()=>pick(''));
+$('del').addEventListener('click',()=>{$('askT').textContent='Xóa cuộc chat với '+$('wName').textContent+'? Tin nhắn, số điện thoại và email của khách sẽ mất hẳn.';$('ask').showModal()});
+$('no').addEventListener('click',()=>$('ask').close());
+$('yes').addEventListener('click',()=>{$('ask').close();db.ref('chats/'+cur).remove().catch(()=>{$('net').textContent='Chưa xóa được'})});
+$('on').addEventListener('change',()=>{try{localStorage.setItem('chat-on',$('on').checked?'1':'0')}catch(e){}presence()});
+$('noti').addEventListener('click',async()=>{beep();if(!window.Notification){$('noti').textContent='Máy không hỗ trợ';return}const p=await Notification.requestPermission();$('noti').textContent=p==='granted'?'Đã bật thông báo':'Trình duyệt đang chặn'});
+$('in').addEventListener('click',()=>{say('');auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>say(
+ e.code==='auth/unauthorized-domain'?'Chưa thêm '+location.hostname+' vào Authorized domains trong Firebase Authentication.':
+ e.code==='auth/operation-not-allowed'||e.code==='auth/configuration-not-found'?'Chưa bật đăng nhập Google trong Firebase Authentication.':
+ e.code==='auth/popup-blocked'?'Trình duyệt chặn cửa sổ đăng nhập, hãy cho phép rồi bấm lại.':
+ /popup-closed|cancelled/.test(e.code)?'':'Không đăng nhập được: '+(e.code||e.message)))});
+$('out').addEventListener('click',async()=>{await db.ref('public/online').set(false).catch(()=>{});auth.signOut()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)talk()});
+
+(async()=>{
+ const url=await CHAT_FIND_DB();
+ if(!url){say('Cơ sở dữ liệu chưa sẵn sàng: chưa tạo Realtime Database hoặc chưa dán quy tắc.');return}
+ try{await CHAT_LOAD_SDK(['app','auth','database'])}catch(e){say('Không tải được Firebase. Kiểm tra mạng rồi tải lại trang.');return}
+ firebase.initializeApp({...C.firebase,databaseURL:url});db=firebase.database();auth=firebase.auth();
+ if(window.Notification?.permission==='granted')$('noti').textContent='Đã bật thông báo';
+ $('on').checked=want();
+ db.ref('.info/connected').on('value',s=>{conn=s.val()===true;$('net').textContent=conn?'':'Đang kết nối lại...';presence()});
+ auth.onAuthStateChanged(u=>{
+  if(q){q.off();q=null}
+  if(u){say('Đang mở...');listen();presence();return}
+  chats={};known={};cur='';$('list').replaceChildren();$('log').replaceChildren();
+  $('gate').hidden=false;$('top').hidden=$('app').hidden=true;$('in').disabled=false;if($('msg').textContent.startsWith('Đang'))say('');
+ });
+})();
+})();
+</script>
+</body>
+</html>

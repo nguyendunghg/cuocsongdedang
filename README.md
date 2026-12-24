@@ -4,4 +4,6 @@ Trang giới thiệu và tải các tiện ích của Nguyễn Dũng. Góp ý: Z
 
 - `index.html`: giao diện trang.
 - `apps.js`: danh sách ứng dụng, lời giới thiệu, phiên bản.
+- `chat.js`, `chat-config.js`: khung chat hỗ trợ cho khách (Firebase Realtime Database). Nút chat chỉ hiện khi cơ sở dữ liệu đã tạo và đã dán quy tắc truy cập.
+- `quan-tri-chat.html`: trang chủ trang đăng nhập để đọc và trả lời tin nhắn.
 - `installers/<id>-v<phiên bản>/`: bộ cài. Khi có thư mục mới, GitHub tự tạo bản phát hành để mọi người tải và đếm lượt tải.
