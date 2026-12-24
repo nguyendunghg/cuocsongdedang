@@ -59,7 +59,7 @@ dialog p{margin:0 0 16px}dialog div{display:flex;gap:8px;justify-content:flex-en
 </header>
 <main id="gate">
  <img src="img/logo.png" alt=""><h2>Trả lời chat</h2>
- <p>Trang này chỉ dành cho chủ trang. Đăng nhập bằng tài khoản Google đã khai trong quy tắc Firebase.</p>
+ <p>Trang này chỉ dành cho chủ trang. Đăng nhập bằng tài khoản Google đã khai trong nhánh admins trên Firebase.</p>
  <button type="button" class="go" id="in" disabled>Đăng nhập bằng Google</button>
  <div id="msg" role="alert">Đang kết nối...</div>
 </main>
@@ -120,7 +120,7 @@ function listen(){
   chats={};s.forEach(x=>{const v=x.val();if(v.last)chats[x.key]=v});
   for(const id in chats){const c=chats[id],k=c.last.from==='khach'?c.last.t:0;if(!first&&k>(known[id]||0)+1500)alertNew(c);if(k)known[id]=Math.max(k,known[id]||0)}
   first=false;$('gate').hidden=true;$('top').hidden=$('app').hidden=false;list();talk();
- },()=>{say('Tài khoản '+(auth.currentUser?.email||'')+' không có quyền xem chat. Hãy đăng nhập đúng tài khoản đã khai trong quy tắc Firebase.');auth.signOut()});
+ },()=>{say('Tài khoản '+(auth.currentUser?.email||'')+' chưa có quyền xem chat. Trong Firebase, mở Realtime Database, tab Data, thêm vào nhánh admins: '+(auth.currentUser?.uid||'')+' = true (kiểu boolean), rồi đăng nhập lại.');auth.signOut()});
 }
 /* Trạng thái trực tuyến: tự tắt khi đóng trang hoặc mất mạng */
 const want=()=>{try{return localStorage.getItem('chat-on')!=='0'}catch(e){return true}};
