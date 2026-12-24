@@ -9,11 +9,7 @@ window.CHAT_CONFIG={
   messagingSenderId:'637859648334',
   appId:'1:637859648334:web:a1096fe573fb73f540841f'
  },
- /* Địa chỉ Realtime Database tuỳ khu vực được chọn khi tạo; trang dùng địa chỉ đầu tiên trả lời được. */
- databaseURLs:[
-  'https://nguyendunghg-10fae-default-rtdb.asia-southeast1.firebasedatabase.app',
-  'https://nguyendunghg-10fae-default-rtdb.firebaseio.com'
- ],
+ databaseURLs:['https://nguyendunghg-10fae-default-rtdb.asia-southeast1.firebasedatabase.app'],
  sdk:'https://www.gstatic.com/firebasejs/10.12.2/',
  adminName:'Nguyễn Dũng',
  zalo:'https://zalo.me/0369090996'

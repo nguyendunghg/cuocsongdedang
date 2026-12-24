@@ -217,8 +217,20 @@ header p.tag{margin-top:14px}
 .contact p{margin:0;color:#fff}
 .contact .num{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:.01em;color:#fff}
 .contact a.btn{background:#fff;color:var(--pri);justify-self:start}
+#now{background:#f4fbfd;padding-block:clamp(36px,4vw,60px)}
+#now .wrap{display:flex;flex-wrap:wrap;gap:22px}
+.now-card{position:relative;flex:1 1 320px;border-radius:20px;padding:36px clamp(20px,3vw,34px) 28px;color:#fff;background:linear-gradient(135deg,#087a78,#0a8050)}
+.now-card.count{background:linear-gradient(135deg,#0a6fba,#0a8a9b)}
+.now-card[hidden]{display:none}
+.now-card h2{font-size:17px;font-weight:600}
+.now-t{display:flex;align-items:baseline;gap:10px;margin:12px 0 8px;font-weight:800;font-size:clamp(52px,7vw,84px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.now-t small{font-size:.42em;color:#ffe08a}
+.now-card p{margin:0;font-size:17px;font-weight:500}
+.now-n{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 14px}
+.now-n i{font-style:normal;font-weight:800;font-size:clamp(28px,3.6vw,42px);line-height:1;padding:12px 0;width:1.45em;text-align:center;border-radius:10px;background:#fff;color:#0d3b3c;font-variant-numeric:tabular-nums;box-shadow:inset 0 -.5em 0 #0d3b3c12}
 footer{background:#fff;color:var(--mut);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer .wrap{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;padding-right:190px}
+@media(max-width:700px){footer .wrap{display:grid;padding:0 0 64px}}
 
 /* dialogs */
 dialog{border:0;border-radius:18px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink)}
@@ -253,6 +265,11 @@ dialog::backdrop{background:#0d3b3c99}
 
 .thumbs::-webkit-scrollbar{height:6px}.thumbs::-webkit-scrollbar-thumb{background:#ffffff55;border-radius:3px}
 </style>
+<script>
+/* Giao diện Noel tự bật từ 1/12 đến 6/1. Xem thử: ?noel=1, tắt: ?noel=0 */
+{const q=new URLSearchParams(location.search).get('noel'),d=new Date(),m=d.getMonth();if(q?q==='1':m===11||m===0&&d.getDate()<7)document.documentElement.classList.add('noel')}
+</script>
+<link rel="stylesheet" href="noel.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-web" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.500h.01"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 006 .5l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6-.5l-3 3a4 4 0 006 6l1-1"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="2"/><path d="M2.500 19h19"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.500L5 13.500h6l-1 8 8-11h-6z"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 12v8h16v-8M3 8h18v4H3zM12 8v12M12 8S7 8 7 5.500 11 3.500 12 8c1-4.500 5-5 5-2.500S12 8 12 8"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></symbol><symbol id="i-click" viewBox="0 0 24 24"><path d="M9 9l11 4-5 2-2 5zM5 3l1 2.500M3 7.500L5.500 8M10.500 3.500L10 6"/></symbol><symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9 5a2 2 0 014 0h5v5a2 2 0 010 4v5h-5a2 2 0 00-4 0H4v-5a2 2 0 000-4V5z"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4L2.500 20h19zM12 10v4.500M12 17.500h.01"/></symbol></svg>
@@ -353,6 +370,10 @@ dialog::backdrop{background:#0d3b3c99}
  </div>
 </section>
 <section class="motto"><div class="wrap"><p lang="en">Simplifying complexity</p></div><svg class="flow" viewBox="0 0 1200 160" aria-hidden="true"><defs><linearGradient id="pulse" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0"><stop stop-color="#0a86c8"/><stop offset=".45" stop-color="#0a9091"/><stop offset=".7" stop-color="#22bf63"/><stop offset="1" stop-color="#ffe15a"/></linearGradient></defs><path d="M-4000 80H470c14 0 18-22 28-22s16 48 27 48 24-94 37-94 24 136 38 136 24-90 36-90 14 22 30 22H5200"/></svg></section>
+<section id="now" class="band"><div class="wrap">
+ <div class="now-card clock"><h2>Giờ Việt Nam</h2><div class="now-t"><span id="ckH">--:--</span><small id="ckS">--</small></div><p id="ckD"></p></div>
+ <div class="now-card count" id="cvBox" hidden><h2>Lượt truy cập trang web</h2><div class="now-n" id="cvN" role="img"></div><p>Cảm ơn bạn đã ghé thăm!</p></div>
+</div></section>
 <footer class="band" style="padding-block:24px"><div class="wrap"><span id="footName">Kho ứng dụng cá nhân · Nguyễn Dũng</span><span>Phần mềm phát hành miễn phí.</span></div></footer>
 
 <dialog id="dInfo"><div class="dh"><h3 id="iName"></h3><button class="x" type="button" data-close aria-label="Đóng">×</button></div><div class="db" id="iBody"></div><div class="df" id="iFoot"></div></dialog>
@@ -541,7 +562,9 @@ render();reveal();fromHash();
 }
 </script>
 
+<script src="noel.js" defer></script>
 <script src="chat-config.js" defer></script>
+<script src="clock.js" defer></script>
 <script src="chat-file.js" defer></script>
 <script src="chat-emoji.js" defer></script>
 <script src="chat.js" defer></script>

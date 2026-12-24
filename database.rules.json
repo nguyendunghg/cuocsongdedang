@@ -121,6 +121,13 @@
           }
         }
       }
+    },
+    "stats": {
+      "visits": {
+        ".read": true,
+        ".write": "newData.exists()",
+        ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+      }
     }
   }
 }

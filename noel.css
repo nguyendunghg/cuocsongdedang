@@ -1,0 +1,43 @@
+/* TRANG TRÍ NOEL: chỉ có tác dụng khi thẻ <html> có lớp "noel" (index.html tự gắn từ 1/12 đến 6/1). */
+html.noel{--sun:#ffd86b;--line:#cfe6e2;--red:#c8202f;--gold:#f2b632;
+ --drip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='30' viewBox='0 0 180 30'%3E%3Cpath d='M0 0h180v11c-7 0-8 7-15 7s-8-6-15-6-7 14-15 14-8-13-16-13-8 5-15 5-8-6-15-6-7 11-15 11-8-12-16-12-8 6-15 6-7-5-14-5-8 9-15 9S7 11 0 11z' fill='%23bfe0ea' transform='translate(0 2.500)'/%3E%3Cpath d='M0 0h180v11c-7 0-8 7-15 7s-8-6-15-6-7 14-15 14-8-13-16-13-8 5-15 5-8-6-15-6-7 11-15 11-8-12-16-12-8 6-15 6-7-5-14-5-8 9-15 9S7 11 0 11z' fill='%23fff'/%3E%3C/svg%3E")}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+
+/* mũ ông già Noel trên logo */
+.noel .logo{position:relative}
+.noel-hat{position:absolute;left:14px;top:-1px;width:36px;height:27px;transform:rotate(14deg);pointer-events:none}
+@media(max-width:860px){.noel-hat{width:31px;height:23px;left:13px}}
+
+/* bầu trời, dây đèn và làng tuyết ở đầu trang */
+.noel header{background:radial-gradient(520px 380px at 84% 12%,#fff0b5 0,transparent 70%),linear-gradient(180deg,#cfe9f7 0,#e3f4f8 45%,#f6fcfd 100%);padding-top:clamp(74px,7.500vw,112px);padding-bottom:clamp(170px,19vw,290px)}
+.noel-lights{position:absolute;left:0;right:0;top:0;height:58px;pointer-events:none;background:repeat-x 0 0/280px 58px}
+.noel-lights i{position:absolute;inset:0;background:repeat-x 0 0/280px 58px;animation:noel-tw 2.400s ease-in-out infinite}
+.noel-lights i+i{animation-delay:-1.200s}
+@keyframes noel-tw{50%{opacity:.25}}
+.noel-town{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(150px,17vw,260px);display:block;pointer-events:none}
+.noel-town .lit{animation:noel-tw 5s ease-in-out infinite}
+.noel-wish{display:flex;width:fit-content;max-width:100%;align-items:center;gap:10px;margin:0 0 16px;padding:9px 18px 9px 12px;border-radius:99px;background:var(--red);color:#fff;font-weight:700;font-size:15px;line-height:1.35;box-shadow:0 12px 24px -14px #c8202f}
+.noel-wish svg{flex:none}
+.noel .by{margin-bottom:16px;border-color:#fff}
+.noel .kpis b{color:var(--red)}
+.noel .kpis div:nth-child(2) b{color:#0a7a4b}
+.noel .slogan{color:#0a7a4b}
+.noel .strip{border-top:0}
+
+/* tuyết đọng trên các khung màu */
+.noel .viewer::before,.noel .contact::before,.noel .now-card::before{content:"";position:absolute;z-index:3;left:0;right:0;top:-5px;height:30px;background:var(--drip) repeat-x 0 0;border-radius:18px 18px 0 0;pointer-events:none}
+.noel .contact{position:relative;padding-top:42px;background:linear-gradient(135deg,#a81525,#d2303a)}
+.noel .contact a.btn{color:#a81525}
+.noel .viewer{padding-top:clamp(34px,3.400vw,42px)}
+.noel .step b{background:var(--red);color:#fff}
+.noel .step:nth-child(even) b{background:#0a7a4b}
+.noel #install,.noel #faq{background:linear-gradient(180deg,#eaf6fa,#eef9f3)}
+.noel .bar2 .t i,.noel .bar2:first-child .t i{background:repeating-linear-gradient(115deg,#c8202f 0 14px,#fff 14px 22px,#0a7a4b 22px 36px,#fff 36px 44px);border:1px solid #d9b5b8}
+.noel .motto{background:linear-gradient(180deg,#fff,#e3f3f9);padding-bottom:clamp(20px,3vw,36px)}
+.noel .motto p{color:#0a7a4b}
+.noel #now{background:linear-gradient(180deg,#e3f3f9,#f4fbfd)}
+.noel .now-card.clock{background:linear-gradient(135deg,#075f43,#0a8050)}
+.noel .now-card.count{background:linear-gradient(135deg,#a81525,#d2303a)}
+.noel .ym-ic::after{content:"";position:absolute;left:3px;top:-13px;width:33px;height:25px;transform:rotate(13deg);background:var(--hat) center/contain no-repeat}
+#snowBtn{justify-self:start;min-height:44px;background:none;padding:0;font-weight:500;font-size:14px;color:var(--pri);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.noel-lights,.noel-lights i{background-size:210px 43px}}
