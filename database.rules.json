@@ -45,12 +45,24 @@
         "messages": {
           "$m": {
             ".write": "!data.exists() && newData.exists() && root.child('chats').child($id).child('info').exists() && (newData.child('from').val() === 'khach' || (newData.child('from').val() === 'admin' && auth != null && root.child('admins').child(auth.uid).val() === true))",
-            ".validate": "newData.hasChildren(['from', 'kind', 'text', 't'])",
+            ".validate": "newData.hasChildren(['from', 'kind', 'text', 't']) && (newData.child('file').exists() ? (newData.child('kind').val() === 'img' || newData.child('kind').val() === 'file') : (newData.child('kind').val() === 'msg' || newData.child('kind').val() === 'buzz'))",
+            "file": {
+              ".validate": "newData.isString() && root.child('files').child($id).child(newData.val()).exists()"
+            },
+            "size": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 2097152"
+            },
+            "w": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1600"
+            },
+            "h": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1600"
+            },
             "from": {
               ".validate": "newData.isString()"
             },
             "kind": {
-              ".validate": "newData.val() === 'msg' || newData.val() === 'buzz'"
+              ".validate": "newData.isString() && newData.val().matches(/^(msg|buzz|img|file)$/)"
             },
             "text": {
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1000"
@@ -85,6 +97,28 @@
         },
         "$other": {
           ".validate": false
+        }
+      }
+    },
+    "files": {
+      "$id": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true && !newData.exists()",
+        "$f": {
+          ".read": "$id.matches(/^[0-9a-f]{32}$/)",
+          ".write": "!data.exists() && newData.exists() && root.child('chats').child($id).child('info').exists()",
+          ".validate": "newData.hasChildren(['name', 'data', 't'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 130 && newData.val().matches(/\\.(jpg|pdf|doc|docx|xls|xlsx|ppt|pptx|txt|csv)$/)"
+          },
+          "data": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 2796204"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

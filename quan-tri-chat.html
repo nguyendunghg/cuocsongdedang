@@ -48,7 +48,7 @@ header input{width:20px;height:20px;accent-color:var(--pri)}
 #back{display:none}
 dialog{border:0;border-radius:16px;padding:22px;max-width:400px;color:inherit}dialog::backdrop{background:#0d3b3c99}
 dialog p{margin:0 0 16px}dialog div{display:flex;gap:8px;justify-content:flex-end}
-@media(max-width:760px){#app{grid-template-columns:1fr}#app.in #list,#app:not(.in) #talk{display:none}#back{display:block}#f .bz{padding:0 10px}}
+@media(max-width:760px){#app{grid-template-columns:1fr}#app.in #list,#app:not(.in) #talk{display:none}#back{display:block}#f button{padding:0 10px}#f{padding:10px;gap:6px}}
 </style>
 </head>
 <body>
@@ -69,12 +69,13 @@ dialog p{margin:0 0 16px}dialog div{display:flex;gap:8px;justify-content:flex-en
   <p class="empty" id="none">Chọn một khách để xem và trả lời.</p>
   <div id="who" hidden><button type="button" id="back">‹ Danh sách</button><b id="wName"></b><a id="wPhone"></a><a id="wZalo" target="_blank" rel="noopener">Zalo</a><a id="wMail"></a><button type="button" class="del" id="del">Xóa cuộc chat</button></div>
   <div id="log" role="log" aria-live="polite" hidden></div>
-  <form id="f" hidden><textarea id="t" maxlength="1000" placeholder="Nhập câu trả lời, Enter để gửi" aria-label="Câu trả lời"></textarea><button type="button" class="bz" id="bz">BUZZ!!</button><button class="go">Gửi</button></form>
+  <form id="f" hidden><textarea id="t" maxlength="1000" placeholder="Nhập câu trả lời, Enter để gửi" aria-label="Câu trả lời"></textarea><button type="button" id="att" title="Gửi ảnh hoặc tệp, tối đa 2 MB" aria-label="Gửi ảnh hoặc tệp">📎</button><input type="file" id="file" multiple hidden><button type="button" class="bz" id="bz">BUZZ!!</button><button class="go">Gửi</button></form>
  </section>
 </main>
 <dialog id="ask"><p id="askT"></p><div><button type="button" id="no">Giữ lại</button><button type="button" class="del" id="yes">Xóa</button></div></dialog>
 
 <script src="chat-config.js"></script>
+<script src="chat-file.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),C=window.CHAT_CONFIG;
@@ -108,7 +109,7 @@ function talk(){
  const L=$('log'),end=L.dataset.id!==cur||L.scrollHeight-L.scrollTop-L.clientHeight<90;
  L.dataset.id=cur;
  L.replaceChildren(...Object.entries(c.messages||{}).sort((a,b)=>a[1].t-b[1].t||(a[0]<b[0]?-1:1)).map(([,x])=>{
-  const d=document.createElement('div'),t=document.createElement('time');d.className='m'+(x.from==='admin'?' me':'')+(x.kind==='buzz'?' buzz':'');t.textContent=when(x.t);d.append(x.kind==='buzz'?'BUZZ!!':x.text,t);return d}));
+  const d=document.createElement('div'),t=document.createElement('time');d.className='m'+(x.from==='admin'?' me':'')+(x.kind==='buzz'?' buzz':'');t.textContent=when(x.t);d.append(x.kind==='buzz'?'BUZZ!!':x.file?CHAT_FILE.node(db,cur,x):x.text,t);return d}));
  if(end)L.scrollTop=L.scrollHeight;
  if(isNew(c)&&!document.hidden)db.ref('chats/'+cur+'/seen').set(now()).catch(()=>{});
 }
@@ -129,20 +130,32 @@ function presence(){
  const r=db.ref('public/online');
  r.onDisconnect().set(false).then(()=>r.set(want())).catch(()=>{});
 }
-async function send(kind,text){
- const id=cur,r=db.ref('chats/'+id),k=r.child('messages').push().key;
- await r.update({['messages/'+k]:{from:'admin',kind,text,t:now()},last:{from:'admin',text:text.slice(0,80),t:now()}});
+async function send(kind,text,p,id=cur){
+ const more=p?await CHAT_FILE.upload(db,id,p):{},r=db.ref('chats/'+id),k=r.child('messages').push().key;
+ await r.update({['messages/'+k]:{from:'admin',kind,text,t:now(),...more},last:{from:'admin',text:p?CHAT_FILE.last(p):text.slice(0,80),t:now()}});
+}
+async function attach(files){
+ const id=cur,list=[...files].slice(0,5);if(!list.length||!id||$('att').disabled)return;
+ $('att').disabled=true;let err=files.length>5?'Mỗi lần gửi tối đa 5 tệp':'';
+ for(const [i,f] of list.entries()){
+  $('net').textContent='Đang gửi tệp '+(i+1)+'/'+list.length+'...';
+  try{const p=await CHAT_FILE.prepare(f);await send(p.kind,p.name,p,id)}catch(x){err=x.say||'Chưa gửi được tệp, hãy thử lại'}
+ }
+ $('att').disabled=false;$('net').textContent=err;
 }
 function fail(){$('net').textContent='Chưa gửi được, hãy thử lại'}
 
 $('f').addEventListener('submit',async e=>{e.preventDefault();const id=cur,text=$('t').value.trim();if(!text||!id)return;$('t').value='';drafts[id]='';$('t').focus();try{await send('msg',text)}catch(x){fail();if(cur===id&&!$('t').value)$('t').value=text;else drafts[id]=text}});
 $('t').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}});
+$('file').accept=CHAT_FILE.ACCEPT;$('att').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';attach(f)});
+$('t').addEventListener('paste',e=>{const f=CHAT_FILE.pasted(e);if(f.length){e.preventDefault();attach(f)}});
 $('bz').addEventListener('click',()=>{$('bz').disabled=true;setTimeout(()=>{$('bz').disabled=false},8000);send('buzz','BUZZ!!').catch(fail)});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)});
 $('back').addEventListener('click',()=>pick(''));
-$('del').addEventListener('click',()=>{$('askT').textContent='Xóa cuộc chat với '+$('wName').textContent+'? Tin nhắn, số điện thoại và email của khách sẽ mất hẳn.';$('ask').showModal()});
+$('del').addEventListener('click',()=>{$('askT').textContent='Xóa cuộc chat với '+$('wName').textContent+'? Tin nhắn, ảnh, tệp, số điện thoại và email của khách sẽ mất hẳn.';$('ask').showModal()});
 $('no').addEventListener('click',()=>$('ask').close());
-$('yes').addEventListener('click',()=>{$('ask').close();db.ref('chats/'+cur).remove().catch(()=>{$('net').textContent='Chưa xóa được'})});
+$('yes').addEventListener('click',()=>{$('ask').close();db.ref().update({['chats/'+cur]:null,['files/'+cur]:null}).catch(()=>{$('net').textContent='Chưa xóa được'})});
 $('on').addEventListener('change',()=>{try{localStorage.setItem('chat-on',$('on').checked?'1':'0')}catch(e){}presence()});
 $('noti').addEventListener('click',async()=>{beep();if(!window.Notification){$('noti').textContent='Máy không hỗ trợ';return}const p=await Notification.requestPermission();$('noti').textContent=p==='granted'?'Đã bật thông báo':'Trình duyệt đang chặn'});
 $('in').addEventListener('click',()=>{say('');auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>say(
