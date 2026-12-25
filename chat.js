@@ -39,7 +39,16 @@ const CSS=`
 .ym-field input:focus{outline:2px solid #7a4fd0;outline-offset:0}
 .ym-chk{display:flex;align-items:center;gap:8px;min-height:30px;font-size:14px;cursor:pointer}
 .ym-chk input{width:18px;height:18px;margin:0;accent-color:#6a3cc4}
-.ym-error{color:#c00000;font-size:13px;min-height:19px;margin:3px 0}
+.ym-error{color:#c00000;font-size:14px;font-weight:700;margin:4px 0}
+.ym-error:empty{display:none}
+.ym-field input[aria-invalid=true]{border-color:#c00000;background:#fff3f3}
+.ym-field input::placeholder{color:#767676}
+/* điện thoại đang mở bàn phím: khung nằm gọn trong phần màn hình còn thấy (xem hàm fit) */
+#ym-chatbox.ym-kb{bottom:auto;animation:none}
+.ym-kb .ym-emblem,.ym-kb .ym-intro,.ym-kb .ym-top,.ym-kb .ym-chk{display:none}
+.ym-kb #ym-prechat{padding:10px 20px}
+.ym-kb #ym-start-btn{position:sticky;bottom:0;z-index:1}
+.ym-kb #ym-chat-panel{height:auto;flex:1 1 auto}
 #ym-chatbox #ym-start-btn{display:block;min-width:170px;margin:0 auto;padding:10px 20px;background:linear-gradient(180deg,#fff,#eadcfb 45%,#d9c0f7);color:#2c1450;border:1px solid #8d7ba8;border-radius:5px;font-size:15px;cursor:pointer}
 #ym-chatbox #ym-start-btn:hover{background:linear-gradient(180deg,#fff,#dfc9f9 45%,#cba9f3)}
 .ym-priv{font-size:12px;color:#555;margin:12px 0 6px;text-align:center}
@@ -93,9 +102,9 @@ const HTML=`
  <form id="ym-prechat" novalidate><div class="ym-in-w">
   ${EMBLEM}
   <div class="ym-intro">Nhập thông tin để trò chuyện với ${C.adminName}</div>
-  <div class="ym-field"><label for="ym-name">Tên của bạn:</label><input id="ym-name" type="text" maxlength="60" autocomplete="name"></div>
-  <div class="ym-field"><label for="ym-phone">Số điện thoại:</label><input id="ym-phone" type="tel" maxlength="20" autocomplete="tel"></div>
-  <div class="ym-field"><label for="ym-email">Địa chỉ email:</label><input id="ym-email" type="email" maxlength="120" autocomplete="email"></div>
+  <div class="ym-field"><label for="ym-name">Tên của bạn:</label><input id="ym-name" type="text" maxlength="60" autocomplete="name" enterkeyhint="next"></div>
+  <div class="ym-field"><label for="ym-phone">Số điện thoại:</label><input id="ym-phone" type="tel" maxlength="20" autocomplete="tel" placeholder="ví dụ 0912345678" enterkeyhint="next"></div>
+  <div class="ym-field"><label for="ym-email">Địa chỉ email:</label><input id="ym-email" type="email" maxlength="120" autocomplete="email" placeholder="ví dụ email@gmail.com" enterkeyhint="go"></div>
   <label class="ym-chk"><input type="checkbox" id="ym-keep" checked>Ghi nhớ tôi trên máy này</label>
   <label class="ym-chk"><input type="checkbox" id="ym-sound" checked>Báo âm thanh khi có tin mới</label>
   <div class="ym-error" id="ym-error" role="alert"></div>
@@ -108,7 +117,7 @@ const HTML=`
   <div class="ym-stat"><span class="ym-status-dot"></span><span id="ym-user-label"></span></div>
   <div class="ym-mid"><div id="ym-messages" role="log" aria-live="polite" tabindex="0"></div><div class="ym-side" aria-hidden="true"><span><img src="img/logo.png" alt=""></span><span id="ym-me"></span></div></div>
   <div class="ym-toolbar"><button type="button" id="ym-emo-btn" title="Biểu tượng cảm xúc" aria-label="Biểu tượng cảm xúc">${svg('<circle cx="12" cy="12" r="9"/><path d="M8 14s1.500 2.500 4 2.500 4-2.500 4-2.500M9 9.500h.01M15 9.500h.01"/>')}</button><button type="button" id="ym-buzz-btn" title="Rung chuông gọi">${svg('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',17)}BUZZ!!</button><input type="file" id="ym-file" multiple hidden><span id="ym-note">Nhấn Enter để gửi</span></div>
-  <form class="ym-input-area" id="ym-form"><input id="ym-input" type="text" maxlength="${MAX}" placeholder="Nhập tin nhắn..." aria-label="Nội dung tin nhắn" autocomplete="off"><button type="submit" id="ym-send-btn">Gửi</button></form>
+  <form class="ym-input-area" id="ym-form"><input id="ym-input" type="text" maxlength="${MAX}" placeholder="Nhập tin nhắn..." aria-label="Nội dung tin nhắn" autocomplete="off" enterkeyhint="send"><button type="submit" id="ym-send-btn">Gửi</button></form>
  </div>
 </div>`;
 
@@ -138,6 +147,20 @@ function status(){
 function note(t){$('ym-note').textContent=t;clearTimeout(noteT);noteT=setTimeout(()=>{$('ym-note').textContent='Nhấn Enter để gửi'},5000)}
 function beep(){if(ses?.sound===false)return;try{const a=beep.c||(beep.c=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=740;g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.35);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.35)}catch(e){}}
 function shake(){const b=$('ym-chatbox');b.classList.remove('ym-buzzing');void b.offsetWidth;b.classList.add('ym-buzzing')}
+/* Màn hình cảm ứng: không tự bật bàn phím, vì bàn phím che mất nửa khung chat */
+const touch=()=>matchMedia('(pointer:coarse)').matches;
+/* Bàn phím điện thoại phủ lên trang mà không làm trang ngắn lại, nên nút gửi và dòng báo lỗi bị che.
+   Khi bàn phím mở, đặt khung vào đúng phần màn hình còn nhìn thấy. */
+function fit(){
+ const v=window.visualViewport,b=$('ym-chatbox');if(!v)return;
+ const a=document.activeElement,kb=!b.hidden&&touch()&&b.contains(a)&&a.matches('input')&&v.scale<1.1&&document.documentElement.clientHeight-v.height>120;
+ b.classList.toggle('ym-kb',kb);
+ b.style.top=kb?v.offsetTop+4+'px':'';b.style.maxHeight=kb?v.height-8+'px':'';b.style.height=kb&&!$('ym-chat-panel').hidden?v.height-8+'px':'';
+ if(!kb)return;
+ const p=$('ym-prechat'),m=$('ym-messages');
+ if(!p.hidden){const f=a.closest('.ym-field');if(f){const d=f.getBoundingClientRect(),q=p.getBoundingClientRect();if(d.bottom>q.bottom-62)p.scrollTop+=d.bottom-q.bottom+62;else if(d.top<q.top+6)p.scrollTop-=q.top+6-d.top}}
+ else m.scrollTop=m.scrollHeight;
+}
 const isOpen=()=>!$('ym-chatbox').hidden;
 function badge(){$('ym-badge').hidden=!unread;$('ym-badge').textContent=unread>9?'9+':unread}
 
@@ -219,7 +242,7 @@ function showForm(){
  if(ses){for(const k of['name','phone','email'])$('ym-'+k).value=ses[k]||'';$('ym-keep').checked=ses.keep!==false;$('ym-sound').checked=ses.sound!==false}
  $('ym-chatbox').classList.remove('ym-talk');$('ym-title').textContent='Chat hỗ trợ';
  $('ym-start-btn').textContent=ses?'Lưu và tiếp tục chat':'Bắt đầu trò chuyện';
- $('ym-prechat').hidden=false;$('ym-chat-panel').hidden=true;$('ym-name').focus();
+ $('ym-prechat').hidden=false;$('ym-chat-panel').hidden=true;if(!touch())$('ym-name').focus();fit();
 }
 function talk(){
  $('ym-prechat').hidden=true;$('ym-chat-panel').hidden=false;$('ym-chatbox').classList.add('ym-talk');
@@ -227,14 +250,20 @@ function talk(){
 }
 function showChat(){
  talk();listen();status();
- const b=$('ym-messages');b.scrollTop=b.scrollHeight;$('ym-input').focus();
+ const b=$('ym-messages');b.scrollTop=b.scrollHeight;if(!touch())$('ym-input').focus();fit();
 }
 async function start(e){
  e.preventDefault();
- const v=k=>$('ym-'+k).value.trim(),err=t=>{$('ym-error').textContent=t},name=v('name'),phone=v('phone'),email=v('email');
- if(!name){err('Bạn chưa nhập tên.');$('ym-name').focus();return}
- if(!/^(\+?84|0)\d{9,10}$/.test(phone.replace(/[\s.()-]/g,''))){err('Số điện thoại chưa đúng, ví dụ 0912345678.');$('ym-phone').focus();return}
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err('Email chưa đúng, ví dụ email@gmail.com.');$('ym-email').focus();return}
+ const v=k=>$('ym-'+k).value.trim(),name=v('name'),phone=v('phone'),email=v('email');
+ /* Lỗi hiện ngay dưới ô sai; lỗi kết nối hiện ngay trên nút bắt đầu */
+ const err=(t,k)=>{
+  const e=$('ym-error');e.textContent=t;for(const f of['name','phone','email'])$('ym-'+f).toggleAttribute('aria-invalid',false);
+  if(!k){$('ym-start-btn').before(e);return}
+  const i=$('ym-'+k);i.after(e);i.setAttribute('aria-invalid','true');i.focus();fit();
+ };
+ if(!name)return err('Bạn chưa nhập tên.','name');
+ if(!/^(\+?84|0)\d{9,10}$/.test(phone.replace(/[\s.()-]/g,'')))return err(phone?'Số điện thoại chưa đúng, ví dụ 0912345678.':'Bạn chưa nhập số điện thoại.','phone');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return err(email?'Email chưa đúng, ví dụ email@gmail.com.':'Bạn chưa nhập email.','email');
  err('');const btn=$('ym-start-btn'),lbl=btn.textContent,old=ses;btn.disabled=true;btn.textContent='Đang kết nối...';
  try{
   await connect();
@@ -250,7 +279,7 @@ async function open(){
  talk();status();
  try{await connect();unread=0;badge();seen();showChat()}catch(e){$('ym-user-label').textContent='Chưa kết nối được, hãy mở lại khung chat'}
 }
-function close(){$('ym-chatbox').hidden=true;$('ym-toggle-btn').hidden=false;$('ym-toggle-btn').focus()}
+function close(){$('ym-chatbox').hidden=true;fit();$('ym-toggle-btn').hidden=false;$('ym-toggle-btn').focus()}
 
 async function init(){
  if(!window.CHAT_FILE||!window.CHAT_EMOJI)return;dbUrl=await CHAT_FIND_DB();if(!dbUrl)return;
@@ -260,6 +289,10 @@ async function init(){
  $('ym-toggle-btn').addEventListener('click',open);$('ym-min-btn').addEventListener('click',close);
  $('ym-chatbox').addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)close()});
  $('ym-prechat').addEventListener('submit',start);$('ym-form').addEventListener('submit',send);
+ /* Bấm nút không làm bàn phím điện thoại đóng lại giữa chừng */
+ for(const b of['ym-send-btn','ym-start-btn'])$(b).addEventListener('mousedown',e=>e.preventDefault());
+ for(const t of['resize','scroll'])window.visualViewport?.addEventListener(t,fit);
+ $('ym-chatbox').addEventListener('focusin',fit);$('ym-chatbox').addEventListener('focusout',()=>setTimeout(fit,60));
  /* Bộ gõ tiếng Việt: Enter lúc đang ghép dấu không được gửi tin */
  $('ym-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.isComposing)e.preventDefault()});
  emo=CHAT_EMOJI.attach($('ym-emo-btn'),$('ym-input'),$('ym-form'),$('ym-messages'));

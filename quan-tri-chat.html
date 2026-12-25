@@ -183,10 +183,13 @@ $('no').addEventListener('click',()=>$('ask').close());
 $('yes').addEventListener('click',()=>{$('ask').close();db.ref().update({['chats/'+cur]:null,['files/'+cur]:null}).catch(()=>{$('net').textContent='Chưa xóa được'})});
 $('on').addEventListener('change',()=>{try{localStorage.setItem('chat-on',$('on').checked?'1':'0')}catch(e){}presence()});
 $('noti').addEventListener('click',async()=>{beep();if(!window.Notification){$('noti').textContent='Máy không hỗ trợ';return}const p=await Notification.requestPermission();$('noti').textContent=p==='granted'?'Đã bật thông báo':'Trình duyệt đang chặn'});
+/* Google không cho đăng nhập trong trình duyệt gắn sẵn của Zalo, Facebook... */
+const inApp=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|; wv\)/i.test(navigator.userAgent);
+const OPEN_OUT='Google không cho đăng nhập trong trình duyệt của ứng dụng này. Hãy mở '+location.host+location.pathname+' bằng Safari hoặc Chrome rồi đăng nhập.';
 $('in').addEventListener('click',()=>{say('');auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>say(
  e.code==='auth/unauthorized-domain'?'Chưa thêm '+location.hostname+' vào Authorized domains trong Firebase Authentication.':
  e.code==='auth/operation-not-allowed'||e.code==='auth/configuration-not-found'?'Chưa bật đăng nhập Google trong Firebase Authentication.':
- e.code==='auth/popup-blocked'?'Trình duyệt chặn cửa sổ đăng nhập, hãy cho phép rồi bấm lại.':
+ e.code==='auth/popup-blocked'?'Trình duyệt chặn cửa sổ đăng nhập. Hãy bấm lại lần nữa. Trên iPhone nếu vẫn bị chặn: Cài đặt → Safari → tắt “Chặn cửa sổ bật lên”.':
  /popup-closed|cancelled/.test(e.code)?'':'Không đăng nhập được: '+(e.code||e.message)))});
 $('out').addEventListener('click',async()=>{await db.ref('public/online').set(false).catch(()=>{});auth.signOut()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)talk()});
@@ -203,7 +206,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)talk(
   if(q){q.off();q=null}
   if(u){say('Đang mở...');listen();presence();return}
   chats={};known={};cur='';$('list').replaceChildren();$('log').replaceChildren();
-  $('gate').hidden=false;$('top').hidden=$('app').hidden=true;$('in').disabled=false;if($('msg').textContent.startsWith('Đang'))say('');
+  $('gate').hidden=false;$('top').hidden=$('app').hidden=true;$('in').disabled=false;if($('msg').textContent.startsWith('Đang'))say(inApp?OPEN_OUT:'');
  });
 })();
 })();
