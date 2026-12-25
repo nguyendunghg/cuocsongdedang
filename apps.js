@@ -15,7 +15,7 @@ window.APPS=[
   shots:['img/ksk-tong-quan.webp','img/ksk-xuat-excel.webp','img/ksk-loc-trung.webp','img/ksk-chu-ky.webp'],
   caps:['Ba việc trong một bảng: lọc trùng, xuất Excel và chữ ký','Quét hết các trang rồi tải về một file Excel','Tìm người bị nhập trùng từ file Excel hoặc từ dữ liệu vừa quét','Tải ảnh chữ ký lên, xem trước rồi chèn vào khung ký']},
  {id:'doi-chieu-bhyt',featured:true,name:'Đối chiếu BHYT',ver:'3.4.1',cat:'Tiện ích trình duyệt',color:'#e8251a',iconId:'img/icon-bhyt.svg',
-  tag:'doi-chieu-bhyt-v3.4.1',fileName:'CaiDat_DoiChieuBHYT_1Click_3.4.1.bat',fileSize:1677116,updated:Date.parse('2026-12-25'),
+  tag:'doi-chieu-bhyt-v3.4.1-2',fileName:'CaiDat_DoiChieuBHYT_1Click_3.4.1.bat',fileSize:1663408,updated:Date.parse('2026-12-25'),
   short:'Tự lấy dữ liệu từ V20 và Cổng GDBHYT, đối chiếu lượt khám, chênh lệch tiền và kiểm tra thẻ BHYT.',
   desc:'Cuối kỳ, việc so khớp lượt khám giữa phần mềm V20 và Cổng Giám định BHYT thường phải làm tay trên hai file Excel. Đối chiếu BHYT làm việc đó trong một lần bấm: tự xuất file từ hai nơi, ghép từng lượt khám, tô đỏ chỗ lệch và cho xuất file Excel kết quả.',
   feats:['Một nút “Lấy dữ liệu và đối chiếu”: tự xuất Mẫu 79 (4210) từ V20 và danh sách hồ sơ từ Cổng GDBHYT rồi so khớp luôn','Chọn kỳ theo Ngày, Tháng, Quý hoặc Năm; bấm nhanh Hôm nay, Hôm qua, 7 ngày qua, Từ đầu tháng','Kết luận rõ ràng: số lượt sai lệch, thiếu hoặc thừa trên Cổng, tổng chi hai bên và phần chênh lệch','Lọc theo cột lệch, tìm tên không dấu, bấm một dòng để so từng trường','Kiểm tra thẻ BHYT trên cổng BHXH','Xuất Excel kết quả có tô màu và ghi chú từng ô lỗi'],
