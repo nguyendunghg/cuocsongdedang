@@ -270,7 +270,15 @@ dialog::backdrop{background:#0d3b3c99}
 .err{color:var(--acc);font-size:14px;margin:0}
 .x{background:transparent;font-size:22px;padding:0 10px}
 .txt{white-space:pre-line;margin:0}
-.dsec h4{margin:0 0 6px;font-size:15px;color:var(--hl)}
+/* hướng dẫn cài đặt bằng hình */
+.gsteps{list-style:none;margin:0;padding:0;display:grid;gap:26px}
+.gsteps h4,.gupd h4{margin:0;font-size:17px;line-height:1.35;display:flex;align-items:center;gap:10px}
+.gsteps h4 i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--pri);color:#fff;font-style:normal;font-size:16px;display:grid;place-items:center}
+.gsteps p,.gupd p{margin:8px 0 12px;overflow-wrap:anywhere}
+.gpic{display:block;width:100%;height:auto;padding:0;background:var(--pri2);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
+.gpic img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain}
+.gupd{background:#fff8d9;border-radius:14px;padding:16px}
+.gnote{margin:0;padding-left:14px;border-left:4px solid var(--line)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;transition:transform .3s;max-width:calc(100vw - 32px)}
 #toast.on{transform:translateX(-50%)}
 
@@ -525,25 +533,28 @@ function render(){
  $('#bars').innerHTML=ranked.map(a=>`<div class="bar2"><span class="n">${esc(a.name)}</span><span class="t"><i style="width:${((tot[a.id]||0)/max*100).toFixed(1)}%"></i></span><span class="v">${num(a.id)}</span></div>`).join('');
 }
 
-function showInfo(id){
+function showGuide(id){
  const a=apps.find(x=>x.id===id);if(!a)return;
- $('#iName').textContent=a.name;
- const sec=(t,v)=>v?`<div class="dsec"><h4>${t}</h4><p class="txt">${esc(v)}</p></div>`:'';
- const fs=feats(a);
- $('#iBody').innerHTML=`<div class="top">${icon(a)}<div><div class="meta">${a.ver?`<b>v${esc(a.ver)}</b>`:''}${a.cat?`<span>${esc(a.cat)}</span>`:''}</div>
-  <p style="margin:6px 0 0"><strong style="font-size:22px">${num(a.id)}</strong> lượt tải</p></div></div>
-  ${sec('Giới thiệu',a.desc||a.short)}${fs.length?sec('Tính năng',fs.map(f=>'• '+f).join('\n')):''}${sec('Hỗ trợ',a.plat)}${sec('Yêu cầu',a.req)}${sec('Hướng dẫn cài đặt',a.guide)}${sec('Có gì mới',a.news)}
-  <p class="hint">${a.fileName?esc(a.fileName)+' · '+size(a.fileSize)+' · ':''}Cập nhật ${day(a.updated)}</p>`;
+ const steps=a.steps||[];
+ const pic=(s,alt)=>`<button type="button" class="gpic" data-pic="${esc(s.img)}" aria-label="Phóng to ảnh: ${esc(alt)}"><img src="${esc(s.img)}" alt="${esc(alt)}" loading="lazy"></button>`;
+ const text=s=>esc(s.d.replace('{file}',a.fileName||''));
+ $('#iName').textContent='Cài đặt '+a.name;
+ $('#iBody').innerHTML=`<p class="txt"><b>Yêu cầu:</b> ${esc(a.req||'')}</p>
+  ${steps.length?`<ol class="gsteps">${steps.map((s,i)=>`<li><h4><i>${i+1}</i>${esc(s.t)}</h4><p>${text(s)}</p>${pic(s,`Bước ${i+1}: ${s.t}`)}</li>`).join('')}</ol>`:`<p class="txt">${esc(a.guide||'')}</p>`}
+  ${a.update?`<div class="gupd"><h4>${esc(a.update.t)}</h4><p>${text(a.update)}</p>${pic(a.update,a.update.t)}</div>`:''}
+  ${(a.notes||[]).map(n=>`<p class="gnote">${esc(n)}</p>`).join('')}
+  <p class="hint">Hình minh hoạ, màn hình trên máy có thể khác đôi chút. Bấm vào hình để phóng to.</p>`;
  $('#iFoot').innerHTML=hasFile(a)?dlBtn(a):'<span class="hint">Tệp đang được chuẩn bị.</span>';
- $('#dInfo').showModal();
+ $('#dInfo').showModal();$('#dInfo').scrollTop=0;
 }
 
 document.addEventListener('click',e=>{
  const z=e.target.closest('[data-zoomv]');if(z){const v=view[z.dataset.zoomv];const im=z.querySelectorAll('img')[v?v.k:0];if(im){$('#zImg').src=im.src;$('#zImg').alt=v?.caps[v.k]||'';if(v){v.stop=true;kick(z.dataset.zoomv)}$('#dZoom').showModal()}return}
  const t=e.target.closest('button,a');if(!t)return;
  if(t.hasAttribute('data-close')){t.closest('dialog').close();return}
+ if(t.dataset.pic){$('#zImg').src=t.dataset.pic;$('#zImg').alt=t.querySelector('img').alt;$('#dZoom').showModal();return}
  if(t.dataset.dl){toast('Đang tải bộ cài. Xong thì nháy đúp tệp .bat để cài');return}
- if(t.dataset.info){showInfo(t.dataset.info);return}
+ if(t.dataset.info){showGuide(t.dataset.info);return}
  if(t.dataset.go){const v=view[t.dataset.go];if(v){v.stop=true;v.user=true;show(t.dataset.go,v.k+Number(t.dataset.dir))}return}
  if(t.dataset.th){const v=view[t.dataset.th];if(v){v.stop=true;v.user=true;show(t.dataset.th,Number(t.dataset.k))}return}
 });

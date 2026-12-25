@@ -1,6 +1,8 @@
 /* DANH SÁCH ỨNG DỤNG CỦA TRANG
    Ra bản mới: 1) đặt bộ cài vào installers/<id>-v<phiên bản>/  2) sửa ver, tag, fileName, fileSize, news, updated bên dưới.
-   Lượt tải các bản cũ vẫn được cộng dồn theo id, nên đừng đổi id. */
+   Lượt tải các bản cũ vẫn được cộng dồn theo id, nên đừng đổi id.
+   steps = hướng dẫn cài đặt bằng hình (t: tên bước, d: mô tả, img: ảnh; {file} tự thay bằng fileName), update = cách cập nhật khi đã có bản trước, notes = lưu ý.
+   Ảnh trong img/huong-dan/ không ghi số phiên bản, nên ra bản mới không phải làm lại. */
 window.REPO='nguyendunghg/cuocsongdedang'; // tên kho GitHub chứa các bản phát hành
 window.APPS=[
  {id:'csdl-ksk',featured:true,name:'Tiện ích CSDL Khám sức khỏe',ver:'2.5.1',cat:'Tiện ích trình duyệt',color:'#0f9aa8',iconId:'img/icon-ksk.svg',
@@ -11,7 +13,16 @@ window.APPS=[
   news:'Bản 2.5.1 thêm liên kết tới trang dunglab.io.vn trong bảng tiện ích và trang hướng dẫn, bấm vào là tới nơi tải bản mới. Từ bản 2.5.0, tiện ích chỉ chạy trên trang admin.csdlksk.vn, không còn hiện trên V20 và các trang khác.',
   plat:'Google Chrome, Cốc Cốc · Windows',
   req:'Máy Windows có Google Chrome hoặc Cốc Cốc. Tài khoản đăng nhập trang CSDL Khám sức khỏe (admin.csdlksk.vn).',
-  guide:'1. Tải tệp CaiDat_TienIch_CSDL_KhamSucKhoe_1Click.bat về máy.\n2. Nháy đúp để chạy. Nếu Windows hiện “Windows protected your PC”, bấm “More info” → “Run anyway”.\n3. Trình duyệt tự mở trang hướng dẫn: bật “Chế độ dành cho nhà phát triển” → “Tải tiện ích đã giải nén” → Ctrl+V đường dẫn đã chép sẵn → “Chọn thư mục” (chỉ làm 1 lần).\n4. Mở trang admin.csdlksk.vn, bấm bong bóng ở mép phải màn hình để mở bảng tiện ích.\nCập nhật bản mới: chỉ cần chạy lại tệp cài, ảnh chữ ký và họ tên đã nhập vẫn còn. Nếu đang dùng bản 2.1 trở về trước, bấm thêm nút tải lại (↻) ở thẻ tiện ích một lần.\nLưu ý: file Excel xuất ra có thông tin cá nhân của người khám, cần cất giữ cẩn thận. Chỉ dùng ảnh chữ ký của chính mình hoặc khi người ký đã đồng ý.',
+  steps:[
+   {t:'Tải bộ cài về máy tính',d:'Bấm “Tải về” trên trang này. Tệp {file} nằm trong thư mục Tải xuống. Nếu trình duyệt hỏi, chọn “Giữ lại”.',img:'img/huong-dan/ksk-tai-ve.webp'},
+   {t:'Nháy đúp tệp vừa tải',d:'Mở thư mục Tải xuống rồi nháy đúp chuột vào tệp để chạy.',img:'img/huong-dan/ksk-chay.webp'},
+   {t:'Nếu Windows hỏi, cho phép chạy',d:'Khi hiện “Windows protected your PC”, bấm “More info” rồi “Run anyway”. Không thấy bảng này thì bỏ qua bước.',img:'img/huong-dan/windows-hoi.webp'},
+   {t:'Bật Chế độ dành cho nhà phát triển',d:'Trình duyệt tự mở trang hướng dẫn và trang Tiện ích. Nếu trang Tiện ích chưa hiện, gõ chrome://extensions vào thanh địa chỉ rồi nhấn Enter. Gạt nút ở góc trên bên phải sang màu xanh.',img:'img/huong-dan/mo-tien-ich.webp'},
+   {t:'Bấm “Tải tiện ích đã giải nén”',d:'Nút này hiện ra sau khi bật chế độ ở bước trên. Bấm vào, hộp chọn thư mục sẽ mở ra.',img:'img/huong-dan/nap-tien-ich.webp'},
+   {t:'Dán đường dẫn rồi chọn thư mục',d:'Bộ cài đã chép sẵn đường dẫn. Bấm vào thanh địa chỉ của hộp thoại, nhấn Ctrl+V, nhấn Enter, rồi bấm “Chọn thư mục”.',img:'img/huong-dan/ksk-thu-muc.webp'},
+   {t:'Kiểm tra tiện ích đã bật',d:'Thẻ tiện ích hiện trong danh sách và công tắc màu xanh là đã cài xong. Chỉ cần làm một lần.',img:'img/huong-dan/ksk-xong.webp'},
+   {t:'Mở trang và dùng',d:'Mở trang admin.csdlksk.vn, bấm bong bóng ở mép phải màn hình để mở bảng tiện ích.',img:'img/ksk-tong-quan.webp'}],
+  notes:['Cập nhật bản mới: chỉ cần chạy lại tệp cài, ảnh chữ ký và họ tên đã nhập vẫn còn. Nếu đang dùng bản 2.1 trở về trước, bấm thêm nút tải lại (↻) ở thẻ tiện ích một lần.','File Excel xuất ra có thông tin cá nhân của người khám, cần cất giữ cẩn thận. Chỉ dùng ảnh chữ ký của chính mình hoặc khi người ký đã đồng ý.'],
   shots:['img/ksk-tong-quan.webp','img/ksk-xuat-excel.webp','img/ksk-loc-trung.webp','img/ksk-chu-ky.webp'],
   caps:['Ba việc trong một bảng: lọc trùng, xuất Excel và chữ ký','Quét hết các trang rồi tải về một file Excel','Tìm người bị nhập trùng từ file Excel hoặc từ dữ liệu vừa quét','Tải ảnh chữ ký lên, xem trước rồi chèn vào khung ký']},
  {id:'doi-chieu-bhyt',featured:true,name:'Đối chiếu BHYT',ver:'3.4.2',cat:'Tiện ích trình duyệt',color:'#e8251a',iconId:'img/icon-bhyt.svg',
@@ -22,7 +33,18 @@ window.APPS=[
   news:'Bản 3.4.2 thay ảnh minh họa trong phần hướng dẫn bằng ảnh mẫu; cách dùng không đổi. Từ bản 3.4.1, trong công cụ có liên kết tới trang dunglab.io.vn để tải bản mới. Có sẵn từ bản 3.4.0: khi tra thẻ, công cụ báo rõ thẻ nào phải sửa trên V20 và thẻ nào đã có thẻ mới nhưng thẻ cũ vẫn còn hạn. Thẻ khớp hết thì có nút mở thẳng trang Theo dõi liên thông BHYT trên V20. Thêm chế độ toàn màn hình.',
   plat:'Google Chrome, Cốc Cốc · Windows',
   req:'Máy Windows có Google Chrome hoặc Cốc Cốc. Đã đăng nhập sẵn phần mềm V20 và Cổng GDBHYT trên cùng trình duyệt.',
-  guide:'1. Tải tệp CaiDat_DoiChieuBHYT_1Click_3.4.2.bat về máy.\n2. Nháy đúp để chạy, bấm OK ở hộp thoại. Nếu Windows hiện “Windows protected your PC”, bấm “More info” → “Run anyway”.\n3. Làm theo trang hướng dẫn vừa mở: “Tải tiện ích đã giải nén” → Ctrl+V đường dẫn → “Chọn thư mục”. Nếu đã cài bản trước, chỉ cần bấm Tải lại (↻) ở thẻ tiện ích.\n4. Mở công cụ bằng biểu tượng “Doi chieu BHYT” ngoài Desktop.\nBộ cài tự xoá bản cũ và giữ nguyên thư mục Desktop\\DoiChieu_BHYT chứa các file Excel đã xuất.',
+  steps:[
+   {t:'Tải bộ cài về máy tính',d:'Bấm “Tải về” trên trang này. Tệp {file} nằm trong thư mục Tải xuống. Nếu trình duyệt hỏi, chọn “Giữ lại”.',img:'img/huong-dan/bhyt-tai-ve.webp'},
+   {t:'Nháy đúp tệp vừa tải',d:'Mở thư mục Tải xuống rồi nháy đúp chuột vào tệp để chạy.',img:'img/huong-dan/bhyt-chay.webp'},
+   {t:'Nếu Windows hỏi, cho phép chạy',d:'Khi hiện “Windows protected your PC”, bấm “More info” rồi “Run anyway”. Không thấy bảng này thì bỏ qua bước.',img:'img/huong-dan/windows-hoi.webp'},
+   {t:'Bấm OK để cài',d:'Hộp thoại Đối chiếu BHYT hiện ra, bấm OK. Nếu máy có cả hai trình duyệt, bộ cài hỏi thêm: Yes là Google Chrome, No là Cốc Cốc.',img:'img/huong-dan/bhyt-hop-thoai.webp'},
+   {t:'Bật Chế độ dành cho nhà phát triển',d:'Trình duyệt tự mở trang hướng dẫn và trang Tiện ích. Nếu trang Tiện ích chưa hiện, gõ chrome://extensions vào thanh địa chỉ rồi nhấn Enter. Gạt nút ở góc trên bên phải sang màu xanh.',img:'img/huong-dan/mo-tien-ich.webp'},
+   {t:'Bấm “Tải tiện ích đã giải nén”',d:'Nút này hiện ra sau khi bật chế độ ở bước trên. Bấm vào, hộp chọn thư mục sẽ mở ra.',img:'img/huong-dan/nap-tien-ich.webp'},
+   {t:'Dán đường dẫn rồi chọn thư mục',d:'Bộ cài đã chép sẵn đường dẫn. Bấm vào thanh địa chỉ của hộp thoại, nhấn Ctrl+V, nhấn Enter, rồi bấm “Chọn thư mục”.',img:'img/huong-dan/bhyt-thu-muc.webp'},
+   {t:'Kiểm tra tiện ích đã bật',d:'Thẻ tiện ích hiện trong danh sách và công tắc màu xanh là đã cài xong. Chỉ cần làm một lần.',img:'img/huong-dan/bhyt-xong.webp'},
+   {t:'Mở công cụ ngoài Desktop',d:'Nháy đúp biểu tượng “Doi chieu BHYT” ngoài màn hình Desktop để bắt đầu dùng.',img:'img/huong-dan/bhyt-dung.webp'}],
+  update:{t:'Đã cài bản trước?',d:'Chạy bộ cài mới, rồi chỉ cần bấm nút tải lại (↻) ở thẻ Đối chiếu BHYT trên trang Tiện ích. Không phải làm lại các bước nạp thư mục.',img:'img/huong-dan/bhyt-tai-lai.webp'},
+  notes:['Bộ cài tự xoá bản cũ và giữ nguyên thư mục Desktop\\DoiChieu_BHYT chứa các file Excel đã xuất.'],
   shots:['img/bhyt-kq.jpg','img/bhyt-auto.jpg','img/bhyt-xem.jpg','img/bhyt-the.jpg'],
   caps:['Kết luận ngay đầu trang: bao nhiêu lượt cần xử lý, lệch bao nhiêu tiền','Chọn kỳ theo Ngày, Tháng, Quý hoặc Năm rồi bấm một nút','Bấm một dòng để so từng trường V20 và Cổng','Kiểm tra thẻ BHYT trên cổng BHXH']},
  {id:'icd10-giokedon',featured:true,name:'Tra cứu ICD 10 & Kiểm tra giờ kê đơn',ver:'2.4.1',cat:'Tiện ích trình duyệt',color:'#0b5c73',iconId:'img/icon-icd.svg',
@@ -33,7 +55,17 @@ window.APPS=[
   news:'Bản 2.4.1 thêm liên kết tới trang dunglab.io.vn trong tiện ích, trang hướng dẫn và bộ cài, bấm vào là tới nơi tải bản mới. Có sẵn từ bản 2.4.0: khi máy đã có bản cũ, bộ cài hỏi trước: xoá hết để cài mới hoàn toàn, chỉ cập nhật và giữ cài đặt, hoặc dừng lại.',
   plat:'Google Chrome, Cốc Cốc (Edge nếu máy không có 2 trình duyệt này) · Windows',
   req:'Máy Windows có Google Chrome hoặc Cốc Cốc. Tài khoản đăng nhập phần mềm V20.',
-  guide:'1. Tải tệp CaiDat_ICD10_GioKeDon_1Click_v2.4.1.bat về máy.\n2. Nháy đúp để chạy. Nếu Windows hiện “Windows protected your PC”, bấm “More info” → “Run anyway”. Nếu máy đã có bản cũ: bấm No để cập nhật và giữ cài đặt, Yes để xoá hết và cài mới (mất ảnh chữ ký, PIN, giờ khám đã chỉnh), Cancel để dừng.\n3. Trình duyệt tự mở trang hướng dẫn: bật “Chế độ dành cho nhà phát triển” → “Tải tiện ích đã giải nén” → Ctrl+V đường dẫn đã chép sẵn → “Chọn thư mục” (chỉ làm 1 lần).\n4. Mở lại trang v20.ytecoso.vn (F5) là dùng được.\nCập nhật bản mới: chỉ cần chạy lại tệp cài. Gỡ bỏ: chạy GoBo_CuocSongDeDang.bat trong thư mục C:\\CuocSongDeDang.',
+  steps:[
+   {t:'Tải bộ cài về máy tính',d:'Bấm “Tải về” trên trang này. Tệp {file} nằm trong thư mục Tải xuống. Nếu trình duyệt hỏi, chọn “Giữ lại”.',img:'img/huong-dan/icd-tai-ve.webp'},
+   {t:'Nháy đúp tệp vừa tải',d:'Mở thư mục Tải xuống rồi nháy đúp chuột vào tệp để chạy.',img:'img/huong-dan/icd-chay.webp'},
+   {t:'Nếu Windows hỏi, cho phép chạy',d:'Khi hiện “Windows protected your PC”, bấm “More info” rồi “Run anyway”. Không thấy bảng này thì bỏ qua bước.',img:'img/huong-dan/windows-hoi.webp'},
+   {t:'Bật Chế độ dành cho nhà phát triển',d:'Trình duyệt tự mở trang hướng dẫn và trang Tiện ích. Nếu trang Tiện ích chưa hiện, gõ chrome://extensions vào thanh địa chỉ rồi nhấn Enter. Gạt nút ở góc trên bên phải sang màu xanh.',img:'img/huong-dan/mo-tien-ich.webp'},
+   {t:'Bấm “Tải tiện ích đã giải nén”',d:'Nút này hiện ra sau khi bật chế độ ở bước trên. Bấm vào, hộp chọn thư mục sẽ mở ra.',img:'img/huong-dan/nap-tien-ich.webp'},
+   {t:'Dán đường dẫn rồi chọn thư mục',d:'Bộ cài đã chép sẵn đường dẫn. Bấm vào thanh địa chỉ của hộp thoại, nhấn Ctrl+V, nhấn Enter, rồi bấm “Chọn thư mục”.',img:'img/huong-dan/icd-thu-muc.webp'},
+   {t:'Kiểm tra tiện ích đã bật',d:'Thẻ tiện ích hiện trong danh sách và công tắc màu xanh là đã cài xong. Chỉ cần làm một lần.',img:'img/huong-dan/icd-xong.webp'},
+   {t:'Mở V20 và dùng',d:'Mở lại trang v20.ytecoso.vn (nhấn F5). Gõ tên bệnh vào ô chẩn đoán, bảng gợi ý mã sẽ hiện ra.',img:'img/icd-goi-y.webp'}],
+  update:{t:'Đã cài bản trước?',d:'Bộ cài sẽ hỏi. Bấm No để cập nhật và giữ cài đặt. Bấm Yes sẽ xoá hết để cài mới, mất ảnh chữ ký, PIN và giờ khám đã chỉnh. Bộ cài có thể đóng rồi mở lại trình duyệt, nên hãy lưu việc đang làm trên V20 trước.',img:'img/huong-dan/icd-hop-thoai.webp'},
+  notes:['Gỡ bỏ: chạy GoBo_CuocSongDeDang.bat trong thư mục C:\\CuocSongDeDang.'],
   shots:['img/icd-goi-y.webp','img/icd-tra-cuu.webp','img/icd-ke-don.webp','img/icd-loi-ma.webp','img/icd-chuyen-vien.webp','img/icd-gio-kham.webp'],
   caps:['Gõ “huyet ap” vào ô Bệnh chính, bảng gợi ý mã hiện ngay','Cửa sổ tra cứu: tìm theo mã hoặc tên có dấu, không dấu','Cảnh báo khi lưu đơn ngoài giờ khám','Ô mã báo đỏ kèm lý do và cách sửa','Nhắc tích Cấp cứu trên giấy chuyển viện ngoài giờ','Cài giờ khám sáng, chiều và ngày làm việc của trạm']}
 ];
