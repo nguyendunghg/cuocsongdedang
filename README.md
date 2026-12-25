@@ -1,8 +1,9 @@
 # Tiện ích cho trạm y tế trên V20
 
-Trang giới thiệu và tải các tiện ích của Nguyễn Dũng. Góp ý: Zalo 0369090996.
+Trang giới thiệu và tải các tiện ích của Nguyễn Dũng: https://dunglab.io.vn/. Góp ý: Zalo 0369090996.
 
 - `index.html`: giao diện trang.
+- `CNAME`: tên miền riêng dunglab.io.vn của trang, đừng xóa. DNS quản lý tại Nhân Hòa.
 - `apps.js`: danh sách ứng dụng, lời giới thiệu, phiên bản.
 - `chat.js`, `chat-config.js`, `chat-file.js` (đính kèm ảnh/tệp), `chat-emoji.js` (biểu tượng cảm xúc): khung chat hỗ trợ cho khách (Firebase Realtime Database). Nút chat chỉ hiện khi cơ sở dữ liệu đã tạo và đã dán quy tắc truy cập.
 - `clock.js`: đồng hồ giờ Việt Nam và bộ đếm lượt truy cập ở cuối trang. Ô bộ đếm chỉ hiện khi Firebase có quy tắc `stats` trong `database.rules.json`.
