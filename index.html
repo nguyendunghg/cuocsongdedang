@@ -289,10 +289,19 @@ dialog::backdrop{background:#0d3b3c99}
 .thumbs::-webkit-scrollbar{height:6px}.thumbs::-webkit-scrollbar-thumb{background:#ffffff55;border-radius:3px}
 </style>
 <script>
-/* Giao diện Noel tự bật từ 1/12 đến 6/1. Xem thử: ?noel=1, tắt: ?noel=0 */
-{const q=new URLSearchParams(location.search).get('noel'),d=new Date(),m=d.getMonth();if(q?q==='1':m===11||m===0&&d.getDate()<7)document.documentElement.classList.add('noel')}
+/* Giao diện theo mùa, tính theo giờ Việt Nam.
+   Năm mới 2027: đếm ngược pháo hoa đến hết 3/1/2027, vườn mai đón Tết từ 4/1 đến hết 20/2/2027 (rằm tháng Giêng). Xem thử: ?mau=2, ?mau=4, tắt: ?mau=0
+   Noel: từ 1/12 đến 6/1, nhường chỗ khi có giao diện năm mới. Xem thử: ?noel=1, tắt: ?noel=0 */
+{const p=new URLSearchParams(location.search),q=p.get('noel'),c=document.documentElement.classList;
+const v=new Date(Date.now()+252e5).toISOString().slice(0,10),md=v.slice(5);
+const mau=p.get('mau')??(q?'':v>='2026-12-27'&&v<='2027-01-03'?'2':v>='2027-01-04'&&v<='2027-02-20'?'4':'');
+if(mau==='2'||mau==='4'){
+ c.add('nm',mau==='2'?'nm-duong':'nm-tet');
+ const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+(mau==='2'?'Unbounded:wght@800':'Charm:wght@700')+'&display=swap';document.head.append(l);
+}else if(mau!=='0'&&(q?q==='1':md>='12-01'||md<='01-06'))c.add('noel')}
 </script>
 <link rel="stylesheet" href="noel.css">
+<link rel="stylesheet" href="nam-moi.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-web" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.500h.01"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 006 .5l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6-.5l-3 3a4 4 0 006 6l1-1"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="2"/><path d="M2.500 19h19"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.500L5 13.500h6l-1 8 8-11h-6z"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 12v8h16v-8M3 8h18v4H3zM12 8v12M12 8S7 8 7 5.500 11 3.500 12 8c1-4.500 5-5 5-2.500S12 8 12 8"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></symbol><symbol id="i-click" viewBox="0 0 24 24"><path d="M9 9l11 4-5 2-2 5zM5 3l1 2.500M3 7.500L5.500 8M10.500 3.500L10 6"/></symbol><symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9 5a2 2 0 014 0h5v5a2 2 0 010 4v5h-5a2 2 0 00-4 0H4v-5a2 2 0 000-4V5z"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4L2.500 20h19zM12 10v4.500M12 17.500h.01"/></symbol></svg>
@@ -593,6 +602,7 @@ render();reveal();fromHash();
 </script>
 
 <script src="noel.js" defer></script>
+<script src="nam-moi.js" defer onerror="document.documentElement.classList.remove('nm','nm-duong','nm-tet')"></script>
 <script src="chat-config.js" defer></script>
 <script src="clock.js" defer></script>
 <script src="chat-file.js" defer></script>
