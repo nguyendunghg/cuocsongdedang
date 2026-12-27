@@ -128,6 +128,63 @@
         ".write": "newData.exists()",
         ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
       }
+    },
+    "room": {
+      "open": {
+        ".read": true,
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.isBoolean()"
+      },
+      "messages": {
+        ".read": "(auth != null && root.child('admins').child(auth.uid).val() === true) || (query.orderByKey && query.limitToLast <= 100)",
+        "$m": {
+          ".read": true,
+          ".write": "auth != null && (newData.exists() ? (!data.exists() && newData.child('uid').val() === auth.uid && (root.child('admins').child(auth.uid).val() === true || (root.child('room/open').val() !== false && !root.child('room/bans').child(auth.uid).exists() && newData.parent().parent().child('users').child(auth.uid).child('m').val() === $m && newData.parent().parent().child('users').child(auth.uid).child('t').val() === now && (!root.child('room/users').child(auth.uid).exists() || root.child('room/users').child(auth.uid).child('t').val() < now - 1500)))) : (data.child('uid').val() === auth.uid || root.child('admins').child(auth.uid).val() === true))",
+          ".validate": "$m.length === 20 && newData.hasChildren(['uid', 'name', 'text', 't'])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30 && ((auth != null && root.child('admins').child(auth.uid).val() === true) || !(newData.val().toLowerCase().contains('http:') || newData.val().toLowerCase().contains('https:') || newData.val().toLowerCase().contains('www.') || newData.val().matches(/[0-9]([ .-]?[0-9]){8}/)))"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500 && ((auth != null && root.child('admins').child(auth.uid).val() === true) || !(newData.val().toLowerCase().contains('http:') || newData.val().toLowerCase().contains('https:') || newData.val().toLowerCase().contains('www.') || newData.val().matches(/[0-9]([ .-]?[0-9]){8}/)))"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "boss": {
+            ".validate": "newData.val() === true && root.child('admins').child(auth.uid).val() === true"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "users": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.hasChildren(['t', 'm'])",
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "m": {
+            ".validate": "newData.isString() && newData.val().length === 20"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "bans": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true && !newData.exists()",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+          ".validate": "newData.val() === true"
+        }
+      }
     }
   }
 }

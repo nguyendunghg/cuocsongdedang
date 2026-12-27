@@ -1,4 +1,6 @@
-/* KHUNG CHAT HỖ TRỢ KIỂU YAHOO! (PHÍA KHÁCH)
+/* KHUNG CHAT KIỂU YAHOO! (PHÍA KHÁCH)
+   Bấm "Chat nhanh" là vào phòng chat chung (chat-room.js); trong phòng có nút "Nhắn riêng" để nói chuyện riêng với chủ trang.
+   Nếu phòng chung chưa bật trên Firebase thì khung chỉ có phần nhắn riêng.
    Nút chat chỉ hiện khi cơ sở dữ liệu Firebase đã hoạt động, nên khách không bao giờ gặp khung chat hỏng.
    Mỗi khách có một mã phiên ngẫu nhiên 32 ký tự lưu trên máy; ai không có mã thì không đọc được cuộc chat. */
 (()=>{
@@ -48,13 +50,14 @@ const CSS=`
 .ym-kb .ym-emblem,.ym-kb .ym-intro,.ym-kb .ym-top,.ym-kb .ym-chk{display:none}
 .ym-kb #ym-prechat{padding:10px 20px}
 .ym-kb #ym-start-btn{position:sticky;bottom:0;z-index:1}
-.ym-kb #ym-chat-panel{height:auto;flex:1 1 auto}
+.ym-kb #ym-chat-panel,.ym-kb #ym-room{height:auto;flex:1 1 auto}
 #ym-chatbox #ym-start-btn{display:block;min-width:170px;margin:0 auto;padding:10px 20px;background:linear-gradient(180deg,#fff,#eadcfb 45%,#d9c0f7);color:#2c1450;border:1px solid #8d7ba8;border-radius:5px;font-size:15px;cursor:pointer}
 #ym-chatbox #ym-start-btn:hover{background:linear-gradient(180deg,#fff,#dfc9f9 45%,#cba9f3)}
 .ym-priv{font-size:12px;color:#555;margin:12px 0 6px;text-align:center}
+#ym-chatbox .ym-back{display:block;margin:0 auto 10px;padding:6px 14px;border:1px solid #8d7ba8;border-radius:5px;background:#f1e8fb;color:#2c1450;font-size:13px;cursor:pointer}
 .ym-links{text-align:center;margin:0}.ym-links a{color:#0b6fa4}
 /* cửa sổ trò chuyện */
-#ym-chat-panel{display:flex;flex-direction:column;height:500px;min-height:0;flex:0 1 auto;padding:0 7px 7px}
+#ym-chat-panel,#ym-room{display:flex;flex-direction:column;height:500px;min-height:0;flex:0 1 auto;padding:0 7px 7px}
 .ym-top{display:flex;gap:2px;flex:none;padding:2px 0 5px}
 #ym-chatbox .ym-top button,.ym-top a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:58px;height:50px;padding:0 7px;border:1px solid transparent;border-radius:4px;background:none;color:#fff;font:12px/1.2 Tahoma,Verdana,"Be Vietnam Pro",sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
 #ym-chatbox .ym-top button:hover,.ym-top a:hover{background:#ffffff24;border-color:#ffffff4d}
@@ -63,7 +66,7 @@ const CSS=`
 .ym-status-dot{width:10px;height:10px;flex:none;border-radius:50%;background:#c9bcc8;border:1px solid #fff}
 .ym-on .ym-status-dot{background:#4fe05f}
 .ym-mid{display:flex;flex:1;min-height:80px;gap:6px}
-#ym-messages{flex:1;min-width:0;padding:8px 9px;background:#fff;border:1px solid #4b1548;overflow-y:auto;overscroll-behavior:contain}
+#ym-messages,#ym-rlog{flex:1;min-width:0;padding:8px 9px;background:#fff;border:1px solid #4b1548;overflow-y:auto;overscroll-behavior:contain}
 .ym-side{width:84px;flex:none;display:flex;flex-direction:column;justify-content:space-between;background:#9a6496;border:1px solid #4b1548}
 .ym-side span{display:grid;place-items:center;height:84px;background:#fff;color:#74296f;font-size:28px;font-weight:700}
 .ym-side img{width:72px;height:72px;object-fit:contain}
@@ -82,10 +85,11 @@ const CSS=`
 #ym-chatbox .ym-toolbar button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:36px;height:34px;padding:0 7px;border:1px solid transparent;border-radius:4px;background:none;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;flex:none;cursor:pointer}
 #ym-chatbox .ym-toolbar button:hover,#ym-chatbox .ym-toolbar button[aria-expanded=true]{background:#ffffff2e;border-color:#ffffff66}
 .ym-input-area{display:flex;align-items:center;gap:6px;margin:0;padding:5px;background:#fff;border:1px solid #4b1548;flex:none}
-#ym-input{flex:1;min-width:0;border:0;background:#fff;color:#222;padding:10px 6px;font:16px/1.3 Tahoma,Verdana,"Be Vietnam Pro",sans-serif}
-#ym-input:focus{outline:0}
+#ym-input,#ym-rin{flex:1;min-width:0;border:0;background:#fff;color:#222;padding:10px 6px;font:16px/1.3 Tahoma,Verdana,"Be Vietnam Pro",sans-serif}
+#ym-input:focus,#ym-rin:focus{outline:0}
 .ym-input-area:focus-within{box-shadow:0 0 0 2px #ffd400}
-#ym-chatbox #ym-send-btn{min-width:62px;height:44px;flex:none;padding:0 12px;background:linear-gradient(180deg,#a4659f,#74296f);color:#fff;border:1px solid #4b1548;border-radius:3px;font-size:14px;cursor:pointer}
+#ym-chatbox .ym-send{min-width:62px;height:44px;flex:none;padding:0 12px;background:linear-gradient(180deg,#a4659f,#74296f);color:#fff;border:1px solid #4b1548;border-radius:3px;font-size:14px;cursor:pointer}
+#ym-chatbox .ym-hot{background:#ffd83d!important;color:#3a126e!important;font-weight:700}
 #ym-chatbox button:disabled{opacity:.5;cursor:default}
 @media(prefers-reduced-motion:reduce){#ym-chatbox,#ym-chatbox.ym-buzzing{animation:none}#ym-toggle-btn{transition:none}}`;
 
@@ -99,9 +103,9 @@ const HTML=`
 <div id="ym-chatbox" role="dialog" aria-label="Chat hỗ trợ" hidden>
  <div class="ym-header">${face(22)}<b id="ym-title">Chat hỗ trợ</b>
   <button type="button" id="ym-min-btn" title="Thu nhỏ" aria-label="Thu nhỏ khung chat">${svg('<path d="M5 18h14"/>',18)}</button></div>
- <form id="ym-prechat" novalidate><div class="ym-in-w">
+ <form id="ym-prechat" novalidate><div class="ym-in-w"><button type="button" class="ym-back" data-room hidden>‹ Về phòng chung</button>
   ${EMBLEM}
-  <div class="ym-intro">Nhập thông tin để trò chuyện với ${C.adminName}</div>
+  <div class="ym-intro">Nhắn riêng với ${C.adminName}. Chỉ chủ trang đọc được.</div>
   <div class="ym-field"><label for="ym-name">Tên của bạn:</label><input id="ym-name" type="text" maxlength="60" autocomplete="name" enterkeyhint="next"></div>
   <div class="ym-field"><label for="ym-phone">Số điện thoại:</label><input id="ym-phone" type="tel" maxlength="20" autocomplete="tel" placeholder="ví dụ 0912345678" enterkeyhint="next"></div>
   <div class="ym-field"><label for="ym-email">Địa chỉ email:</label><input id="ym-email" type="email" maxlength="120" autocomplete="email" placeholder="ví dụ email@gmail.com" enterkeyhint="go"></div>
@@ -113,16 +117,17 @@ const HTML=`
   <p class="ym-links"><a href="${C.zalo}" target="_blank" rel="noopener">Nhắn qua Zalo</a></p>
  </div></form>
  <div id="ym-chat-panel" hidden>
-  <div class="ym-top"><button type="button" id="ym-file-btn" title="Gửi ảnh hoặc tệp, tối đa 2 MB">${svg('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 6-5 4 3 3-3 4 4"/>',24)}Ảnh, tệp</button><button type="button" id="ym-edit-info-btn" title="Đổi thông tin của bạn">${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',24)}Thông tin</button><a href="${C.zalo}" target="_blank" rel="noopener">${svg('<path d="M4 4h16v12H11l-5 4v-4H4z"/>',24)}Zalo</a></div>
+  <div class="ym-top"><button type="button" data-room hidden title="Về phòng chat chung">${svg('<path d="M15 5l-7 7 7 7"/>',24)}Phòng chung</button><button type="button" id="ym-file-btn" title="Gửi ảnh hoặc tệp, tối đa 2 MB">${svg('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 6-5 4 3 3-3 4 4"/>',24)}Ảnh, tệp</button><button type="button" id="ym-edit-info-btn" title="Đổi thông tin của bạn">${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',24)}Thông tin</button><a href="${C.zalo}" target="_blank" rel="noopener">${svg('<path d="M4 4h16v12H11l-5 4v-4H4z"/>',24)}Zalo</a></div>
   <div class="ym-stat"><span class="ym-status-dot"></span><span id="ym-user-label"></span></div>
   <div class="ym-mid"><div id="ym-messages" role="log" aria-live="polite" tabindex="0"></div><div class="ym-side" aria-hidden="true"><span><img src="img/logo.png" alt=""></span><span id="ym-me"></span></div></div>
   <div class="ym-toolbar"><button type="button" id="ym-emo-btn" title="Biểu tượng cảm xúc" aria-label="Biểu tượng cảm xúc">${svg('<circle cx="12" cy="12" r="9"/><path d="M8 14s1.500 2.500 4 2.500 4-2.500 4-2.500M9 9.500h.01M15 9.500h.01"/>')}</button><button type="button" id="ym-buzz-btn" title="Rung chuông gọi">${svg('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',17)}BUZZ!!</button><input type="file" id="ym-file" multiple hidden><span id="ym-note">Nhấn Enter để gửi</span></div>
-  <form class="ym-input-area" id="ym-form"><input id="ym-input" type="text" maxlength="${MAX}" placeholder="Nhập tin nhắn..." aria-label="Nội dung tin nhắn" autocomplete="off" enterkeyhint="send"><button type="submit" id="ym-send-btn">Gửi</button></form>
+  <form class="ym-input-area" id="ym-form"><input id="ym-input" type="text" maxlength="${MAX}" placeholder="Nhập tin nhắn..." aria-label="Nội dung tin nhắn" autocomplete="off" enterkeyhint="send"><button type="submit" id="ym-send-btn" class="ym-send">Gửi</button></form>
  </div>
+ ${window.CHAT_ROOM?CHAT_ROOM.HTML(C.zalo):''}
 </div>`;
 
 const $=id=>document.getElementById(id);
-let dbUrl='',db=null,ses=null,ref=null,live=false,online=false,connected=false,unread=0,lastBuzz=0,lastSend=0,noteT=0,sending=false,emo=null,offs=[];
+let dbUrl='',db=null,ses=null,ref=null,live=false,online=false,connected=false,unread=0,lastBuzz=0,lastSend=0,noteT=0,sending=false,emo=null,offs=[],app=null,roomOn=false,room=null,roomNew=0,view='';
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||sessionStorage.getItem(KEY));return s&&/^[0-9a-f]{32}$/.test(s.id)&&s.name?s:null}catch(e){return null}}
 /* Không chọn "Ghi nhớ": chỉ giữ cuộc chat trong thẻ trình duyệt này, đóng thẻ là quên */
@@ -134,8 +139,8 @@ const now=()=>firebase.database.ServerValue.TIMESTAMP;
 let connecting=null;
 function connect(){
  return connecting||(connecting=(async()=>{
-  if(!window.firebase?.database)await wait(CHAT_LOAD_SDK(['app','database']),20000);
-  db=firebase.initializeApp({...C.firebase,databaseURL:dbUrl},'khach').database();
+  if(!window.firebase?.database)await wait(CHAT_LOAD_SDK(roomOn?['app','auth','database']:['app','database']),20000);
+  app=firebase.initializeApp({...C.firebase,databaseURL:dbUrl},'khach');db=app.database();
   db.ref('.info/connected').on('value',s=>{connected=s.val()===true;status()});
   db.ref('public/online').on('value',s=>{online=s.val()===true;status()});
  })().catch(e=>{connecting=null;throw e}));
@@ -143,6 +148,7 @@ function connect(){
 function status(){
  $('ym-chatbox').classList.toggle('ym-on',online&&connected);$('ym-toggle-btn').classList.toggle('ym-on',online);
  $('ym-user-label').textContent=!connected?'Đang kết nối...':C.adminName+(online?' đang trực tuyến':' đang vắng mặt, sẽ trả lời sau');
+ room?.status(online,connected);
 }
 function note(t){$('ym-note').textContent=t;clearTimeout(noteT);noteT=setTimeout(()=>{$('ym-note').textContent='Nhấn Enter để gửi'},5000)}
 function beep(){if(ses?.sound===false)return;try{const a=beep.c||(beep.c=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=740;g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.35);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.35)}catch(e){}}
@@ -155,14 +161,16 @@ function fit(){
  const v=window.visualViewport,b=$('ym-chatbox');if(!v)return;
  const a=document.activeElement,kb=!b.hidden&&touch()&&b.contains(a)&&a.matches('input')&&v.scale<1.1&&document.documentElement.clientHeight-v.height>120;
  b.classList.toggle('ym-kb',kb);
- b.style.top=kb?v.offsetTop+4+'px':'';b.style.maxHeight=kb?v.height-8+'px':'';b.style.height=kb&&!$('ym-chat-panel').hidden?v.height-8+'px':'';
+ b.style.top=kb?v.offsetTop+4+'px':'';b.style.maxHeight=kb?v.height-8+'px':'';b.style.height=kb&&$('ym-prechat').hidden?v.height-8+'px':'';
  if(!kb)return;
- const p=$('ym-prechat'),m=$('ym-messages');
+ const p=$('ym-prechat'),m=$(view==='room'?'ym-rlog':'ym-messages');
  if(!p.hidden){const f=a.closest('.ym-field');if(f){const d=f.getBoundingClientRect(),q=p.getBoundingClientRect();if(d.bottom>q.bottom-62)p.scrollTop+=d.bottom-q.bottom+62;else if(d.top<q.top+6)p.scrollTop-=q.top+6-d.top}}
  else m.scrollTop=m.scrollHeight;
 }
 const isOpen=()=>!$('ym-chatbox').hidden;
-function badge(){$('ym-badge').hidden=!unread;$('ym-badge').textContent=unread>9?'9+':unread}
+function badge(){const n=unread+roomNew;$('ym-badge').hidden=!n;$('ym-badge').textContent=n>9?'9+':n}
+/* Đang mở phần nhắn riêng (không phải phòng chung) */
+const onTalk=()=>isOpen()&&view==='talk';
 
 function draw(s){
  const m=s.val();if(!m)return;
@@ -189,8 +197,8 @@ function listen(){
  const q=ref.child('messages').limitToLast(200);
  let ready=false;
  const add=s=>{draw(s);const m=s.val();if(m.from!=='admin')return;
-  if(ready){beep();if(m.kind==='buzz'&&isOpen())shake()}
-  if(m.t>(ses.seen||0)){if(isOpen()&&!document.hidden)seen(m.t);else{unread++;badge()}}};
+  if(ready){beep();if(m.kind==='buzz'&&onTalk())shake()}
+  if(m.t>(ses.seen||0)){if(onTalk()&&!document.hidden)seen(m.t);else{unread++;badge();if(view==='room')$('ym-rpriv').classList.add('ym-hot')}}};
  const fail=()=>{stop();note('Mất kết nối cuộc chat. Hãy tải lại trang.')};
  q.on('child_added',add,fail);q.on('child_changed',draw);q.on('child_removed',s=>$('ym-m-'+s.key)?.remove());
  q.once('value').then(()=>{ready=true},()=>{});
@@ -238,15 +246,20 @@ async function buzz(){
  try{await push('buzz','BUZZ!!')}catch(x){note('Chưa gửi được BUZZ')}
 }
 
+/* Ba màn hình của khung: phòng chung, form thông tin và cuộc nhắn riêng */
+function swap(v){
+ view=v;$('ym-prechat').hidden=v!=='form';$('ym-chat-panel').hidden=v!=='talk';if(roomOn)$('ym-room').hidden=v!=='room';
+ $('ym-chatbox').classList.toggle('ym-talk',v!=='form');
+}
 function showForm(){
  if(ses){for(const k of['name','phone','email'])$('ym-'+k).value=ses[k]||'';$('ym-keep').checked=ses.keep!==false;$('ym-sound').checked=ses.sound!==false}
- $('ym-chatbox').classList.remove('ym-talk');$('ym-title').textContent='Chat hỗ trợ';
+ swap('form');$('ym-title').textContent=roomOn?'Nhắn riêng':'Chat hỗ trợ';
  $('ym-start-btn').textContent=ses?'Lưu và tiếp tục chat':'Bắt đầu trò chuyện';
- $('ym-prechat').hidden=false;$('ym-chat-panel').hidden=true;if(!touch())$('ym-name').focus();fit();
+ if(!touch())$('ym-name').focus();fit();
 }
 function talk(){
- $('ym-prechat').hidden=true;$('ym-chat-panel').hidden=false;$('ym-chatbox').classList.add('ym-talk');
- $('ym-title').textContent=C.adminName+' - Chat hỗ trợ';$('ym-me').textContent=(ses.name.split(/\s+/).pop().match(/\p{L}/u)?.[0]||'?').toUpperCase();
+ swap('talk');
+ $('ym-title').textContent=C.adminName+(roomOn?' - Nhắn riêng':' - Chat hỗ trợ');$('ym-me').textContent=(ses.name.split(/\s+/).pop().match(/\p{L}/u)?.[0]||'?').toUpperCase();
 }
 function showChat(){
  talk();listen();status();
@@ -273,8 +286,20 @@ async function start(e){
  }catch(x){ses=old;btn.textContent=lbl;err('Chưa kết nối được. Kiểm tra mạng rồi bấm lại nhé.')}
  btn.disabled=false;
 }
-async function open(){
+async function showRoom(){
+ swap('room');$('ym-title').textContent='Phòng chat chung';roomNew=0;badge();fit();
+ try{
+  await connect();
+  if(!room)room=CHAT_ROOM.guest({db,app,visible:()=>isOpen()&&view==='room'&&!document.hidden,alert:()=>{roomNew++;badge()},focus:i=>{if(!touch())i.focus();fit()}});
+  status();room.shown();
+ }catch(e){$('ym-rstat').textContent='Chưa kết nối được, hãy mở lại khung chat'}
+}
+function open(){
  $('ym-chatbox').hidden=false;$('ym-toggle-btn').hidden=true;
+ return roomOn&&!unread?showRoom():priv();
+}
+async function priv(){
+ if(roomOn)$('ym-rpriv').classList.remove('ym-hot');
  if(!ses){showForm();connect().catch(()=>{});return}
  talk();status();
  try{await connect();unread=0;badge();seen();showChat()}catch(e){$('ym-user-label').textContent='Chưa kết nối được, hãy mở lại khung chat'}
@@ -283,14 +308,17 @@ function close(){$('ym-chatbox').hidden=true;fit();$('ym-toggle-btn').hidden=fal
 
 async function init(){
  if(!window.CHAT_FILE||!window.CHAT_EMOJI)return;dbUrl=await CHAT_FIND_DB();if(!dbUrl)return;
- const st=document.createElement('style');st.textContent=CSS;document.head.append(st);
+ const top=window.CHAT_ROOM?await CHAT_ROOM.probe(dbUrl):null;roomOn=!!top;
+ const st=document.createElement('style');st.textContent=CSS+(roomOn?CHAT_ROOM.CSS:'');document.head.append(st);
  const w=document.createElement('div');w.innerHTML=HTML;document.body.append(...w.children);
- ses=load();
+ ses=load();if(roomOn){if(CHAT_ROOM.seenAt()&&top.t>CHAT_ROOM.seenAt())roomNew=1;badge()}
+ for(const b of document.querySelectorAll('#ym-chatbox [data-room]')){b.hidden=!roomOn;b.addEventListener('click',showRoom)}
+ $('ym-rpriv')?.addEventListener('click',priv);
  $('ym-toggle-btn').addEventListener('click',open);$('ym-min-btn').addEventListener('click',close);
  $('ym-chatbox').addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)close()});
  $('ym-prechat').addEventListener('submit',start);$('ym-form').addEventListener('submit',send);
  /* Bấm nút không làm bàn phím điện thoại đóng lại giữa chừng */
- for(const b of['ym-send-btn','ym-start-btn'])$(b).addEventListener('mousedown',e=>e.preventDefault());
+ for(const b of['ym-send-btn','ym-start-btn','ym-rsend'])$(b)?.addEventListener('mousedown',e=>e.preventDefault());
  for(const t of['resize','scroll'])window.visualViewport?.addEventListener(t,fit);
  $('ym-chatbox').addEventListener('focusin',fit);$('ym-chatbox').addEventListener('focusout',()=>setTimeout(fit,60));
  /* Bộ gõ tiếng Việt: Enter lúc đang ghép dấu không được gửi tin */
@@ -300,7 +328,7 @@ async function init(){
  $('ym-file').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';attach(f)});
  $('ym-input').addEventListener('paste',e=>{const f=CHAT_FILE.pasted(e);if(f.length){e.preventDefault();attach(f)}});
  $('ym-buzz-btn').addEventListener('click',buzz);$('ym-edit-info-btn').addEventListener('click',showForm);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isOpen()&&live){unread=0;badge();seen()}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&onTalk()&&live){unread=0;badge();seen()}});
  /* Khách cũ: nghe tin trả lời ngay cả khi khung chat đang thu nhỏ */
  if(ses)connect().then(listen).catch(()=>{});
 }
