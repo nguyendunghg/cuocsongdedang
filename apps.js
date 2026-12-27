@@ -2,7 +2,8 @@
    Ra bản mới: 1) đặt bộ cài vào installers/<id>-v<phiên bản>/  2) sửa ver, tag, fileName, fileSize, news, updated bên dưới.
    Lượt tải các bản cũ vẫn được cộng dồn theo id, nên đừng đổi id.
    steps = hướng dẫn cài đặt bằng hình (t: tên bước, d: mô tả, img: ảnh; {file} tự thay bằng fileName), update = cách cập nhật khi đã có bản trước, notes = lưu ý.
-   Ảnh trong img/huong-dan/ không ghi số phiên bản, nên ra bản mới không phải làm lại. */
+   video = video minh hoạ các bước (info: độ dài và dung lượng), hiện phía trên các bước bằng hình.
+   Ảnh trong img/huong-dan/ và video không ghi số phiên bản, nên ra bản mới không phải làm lại. */
 window.REPO='nguyendunghg/cuocsongdedang'; // tên kho GitHub chứa các bản phát hành
 window.APPS=[
  {id:'csdl-ksk',featured:true,name:'Tiện ích CSDL Khám sức khỏe',ver:'2.5.1',cat:'Tiện ích trình duyệt',color:'#0f9aa8',iconId:'img/icon-ksk.svg',
@@ -13,6 +14,7 @@ window.APPS=[
   news:'Bản 2.5.1 thêm liên kết tới trang dunglab.io.vn trong bảng tiện ích và trang hướng dẫn, bấm vào là tới nơi tải bản mới. Từ bản 2.5.0, tiện ích chỉ chạy trên trang admin.csdlksk.vn, không còn hiện trên V20 và các trang khác.',
   plat:'Google Chrome, Cốc Cốc · Windows',
   req:'Máy Windows có Google Chrome hoặc Cốc Cốc. Tài khoản đăng nhập trang CSDL Khám sức khỏe (admin.csdlksk.vn).',
+  video:{src:'video/cai-dat-ksk.mp4',poster:'video/cai-dat-ksk.webp',info:'1 phút 4 giây, 2 MB'},
   steps:[
    {t:'Tải bộ cài về máy tính',d:'Bấm “Tải về” trên trang này. Tệp {file} nằm trong thư mục Tải xuống. Nếu trình duyệt hỏi, chọn “Giữ lại”.',img:'img/huong-dan/ksk-tai-ve.webp'},
    {t:'Nháy đúp tệp vừa tải',d:'Mở thư mục Tải xuống rồi nháy đúp chuột vào tệp để chạy.',img:'img/huong-dan/ksk-chay.webp'},
@@ -33,12 +35,13 @@ window.APPS=[
   news:'Bản 3.4.2 thay ảnh minh họa trong phần hướng dẫn bằng ảnh mẫu; cách dùng không đổi. Từ bản 3.4.1, trong công cụ có liên kết tới trang dunglab.io.vn để tải bản mới. Có sẵn từ bản 3.4.0: khi tra thẻ, công cụ báo rõ thẻ nào phải sửa trên V20 và thẻ nào đã có thẻ mới nhưng thẻ cũ vẫn còn hạn. Thẻ khớp hết thì có nút mở thẳng trang Theo dõi liên thông BHYT trên V20. Thêm chế độ toàn màn hình.',
   plat:'Google Chrome, Cốc Cốc · Windows',
   req:'Máy Windows có Google Chrome hoặc Cốc Cốc. Đã đăng nhập sẵn phần mềm V20 và Cổng GDBHYT trên cùng trình duyệt.',
+  video:{src:'video/cai-dat-bhyt.mp4',poster:'video/cai-dat-bhyt.webp',info:'1 phút 12 giây, 2,5 MB'},
   steps:[
    {t:'Tải bộ cài về máy tính',d:'Bấm “Tải về” trên trang này. Tệp {file} nằm trong thư mục Tải xuống. Nếu trình duyệt hỏi, chọn “Giữ lại”.',img:'img/huong-dan/bhyt-tai-ve.webp'},
    {t:'Nháy đúp tệp vừa tải',d:'Mở thư mục Tải xuống rồi nháy đúp chuột vào tệp để chạy.',img:'img/huong-dan/bhyt-chay.webp'},
    {t:'Nếu Windows hỏi, cho phép chạy',d:'Khi hiện “Windows protected your PC”, bấm “More info” rồi “Run anyway”. Không thấy bảng này thì bỏ qua bước.',img:'img/huong-dan/windows-hoi.webp'},
-   {t:'Bấm OK để cài',d:'Hộp thoại Đối chiếu BHYT hiện ra, bấm OK. Nếu máy có cả hai trình duyệt, bộ cài hỏi thêm: Yes là Google Chrome, No là Cốc Cốc.',img:'img/huong-dan/bhyt-hop-thoai.webp'},
-   {t:'Bật Chế độ dành cho nhà phát triển',d:'Trình duyệt tự mở trang hướng dẫn và trang Tiện ích. Nếu trang Tiện ích chưa hiện, gõ chrome://extensions vào thanh địa chỉ rồi nhấn Enter. Gạt nút ở góc trên bên phải sang màu xanh.',img:'img/huong-dan/mo-tien-ich.webp'},
+   {t:'Bấm OK để cài',d:'Hộp thoại Đối chiếu BHYT hiện ra, bấm OK. Khi bộ cài báo đã cài mới, bấm OK lần nữa. Nếu máy có cả hai trình duyệt, bộ cài hỏi thêm: Yes là Google Chrome, No là Cốc Cốc.',img:'img/huong-dan/bhyt-hop-thoai.webp'},
+   {t:'Bật Chế độ dành cho nhà phát triển',d:'Gõ chrome://extensions vào thanh địa chỉ rồi nhấn Enter để mở trang Tiện ích. Gạt nút ở góc trên bên phải sang màu xanh.',img:'img/huong-dan/mo-tien-ich.webp'},
    {t:'Bấm “Tải tiện ích đã giải nén”',d:'Nút này hiện ra sau khi bật chế độ ở bước trên. Bấm vào, hộp chọn thư mục sẽ mở ra.',img:'img/huong-dan/nap-tien-ich.webp'},
    {t:'Dán đường dẫn rồi chọn thư mục',d:'Bộ cài đã chép sẵn đường dẫn. Bấm vào thanh địa chỉ của hộp thoại, nhấn Ctrl+V, nhấn Enter, rồi bấm “Chọn thư mục”.',img:'img/huong-dan/bhyt-thu-muc.webp'},
    {t:'Kiểm tra tiện ích đã bật',d:'Thẻ tiện ích hiện trong danh sách và công tắc màu xanh là đã cài xong. Chỉ cần làm một lần.',img:'img/huong-dan/bhyt-xong.webp'},
@@ -55,6 +58,7 @@ window.APPS=[
   news:'Bản 2.4.1 thêm liên kết tới trang dunglab.io.vn trong tiện ích, trang hướng dẫn và bộ cài, bấm vào là tới nơi tải bản mới. Có sẵn từ bản 2.4.0: khi máy đã có bản cũ, bộ cài hỏi trước: xoá hết để cài mới hoàn toàn, chỉ cập nhật và giữ cài đặt, hoặc dừng lại.',
   plat:'Google Chrome, Cốc Cốc (Edge nếu máy không có 2 trình duyệt này) · Windows',
   req:'Máy Windows có Google Chrome hoặc Cốc Cốc. Tài khoản đăng nhập phần mềm V20.',
+  video:{src:'video/cai-dat-icd.mp4',poster:'video/cai-dat-icd.webp',info:'1 phút 6 giây, 2 MB'},
   steps:[
    {t:'Tải bộ cài về máy tính',d:'Bấm “Tải về” trên trang này. Tệp {file} nằm trong thư mục Tải xuống. Nếu trình duyệt hỏi, chọn “Giữ lại”.',img:'img/huong-dan/icd-tai-ve.webp'},
    {t:'Nháy đúp tệp vừa tải',d:'Mở thư mục Tải xuống rồi nháy đúp chuột vào tệp để chạy.',img:'img/huong-dan/icd-chay.webp'},

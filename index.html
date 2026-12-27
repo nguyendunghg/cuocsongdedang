@@ -275,6 +275,10 @@ dialog::backdrop{background:#0d3b3c99}
 .gsteps h4,.gupd h4{margin:0;font-size:17px;line-height:1.35;display:flex;align-items:center;gap:10px}
 .gsteps h4 i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--pri);color:#fff;font-style:normal;font-size:16px;display:grid;place-items:center}
 .gsteps p,.gupd p{margin:8px 0 12px;overflow-wrap:anywhere}
+.gvid{margin:0}.gvid div{position:relative}
+.gvid button{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);width:56px;height:56px;min-height:0;padding:0 0 0 4px;border-radius:50%;background:var(--pri);color:#fff;border:4px solid #fff;display:grid;place-items:center;box-shadow:0 6px 18px #0d3b3c66}
+.gvid video{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#0d3b3c;border-radius:14px}
+.gvid figcaption{margin-top:8px;font-size:14px;color:var(--mut)}
 .gpic{display:block;width:100%;height:auto;padding:0;background:var(--pri2);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
 .gpic img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain}
 .gupd{background:#fff8d9;border-radius:14px;padding:16px}
@@ -482,6 +486,8 @@ function fromHash(){
 function menu(on){$('#menu').hidden=!on;$('#mBtn').setAttribute('aria-expanded',on)}
 $('#mBtn').addEventListener('click',()=>menu($('#menu').hidden));
 $('#menu').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;menu(false);if(a.hash&&a.hash===location.hash&&a.hash.startsWith('#app-')){e.preventDefault();fromHash()}});
+/* Đóng hướng dẫn thì dừng video */
+$('#dInfo').addEventListener('close',()=>$('#iBody video')?.pause());
 document.addEventListener('click',e=>{if(!e.target.closest('nav'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#menu').hidden){menu(false);$('#mBtn').focus()}});
 $('nav').addEventListener('focusout',e=>{if(e.relatedTarget&&!e.relatedTarget.closest('nav'))menu(false)});
@@ -540,6 +546,7 @@ function showGuide(id){
  const text=s=>esc(s.d.replace('{file}',a.fileName||''));
  $('#iName').textContent='Cài đặt '+a.name;
  $('#iBody').innerHTML=`<p class="txt"><b>Yêu cầu:</b> ${esc(a.req||'')}</p>
+  ${a.video?`<figure class="gvid"><div><video playsinline preload="none" poster="${esc(a.video.poster)}" src="${esc(a.video.src)}" aria-label="Video cài đặt ${esc(a.name)}"></video><button type="button" data-play aria-label="Phát video cài đặt ${esc(a.name)}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button></div><figcaption>Video minh hoạ các bước, không có tiếng (${esc(a.video.info)}). Bên dưới là từng bước bằng hình.</figcaption></figure>`:''}
   ${steps.length?`<ol class="gsteps">${steps.map((s,i)=>`<li><h4><i>${i+1}</i>${esc(s.t)}</h4><p>${text(s)}</p>${pic(s,`Bước ${i+1}: ${s.t}`)}</li>`).join('')}</ol>`:`<p class="txt">${esc(a.guide||'')}</p>`}
   ${a.update?`<div class="gupd"><h4>${esc(a.update.t)}</h4><p>${text(a.update)}</p>${pic(a.update,a.update.t)}</div>`:''}
   ${(a.notes||[]).map(n=>`<p class="gnote">${esc(n)}</p>`).join('')}
@@ -552,6 +559,7 @@ document.addEventListener('click',e=>{
  const z=e.target.closest('[data-zoomv]');if(z){const v=view[z.dataset.zoomv];const im=z.querySelectorAll('img')[v?v.k:0];if(im){$('#zImg').src=im.src;$('#zImg').alt=v?.caps[v.k]||'';if(v){v.stop=true;kick(z.dataset.zoomv)}$('#dZoom').showModal()}return}
  const t=e.target.closest('button,a');if(!t)return;
  if(t.hasAttribute('data-close')){t.closest('dialog').close();return}
+ if('play' in t.dataset){const v=t.previousElementSibling;v.controls=true;t.remove();v.focus();v.play().catch(()=>{});return}
  if(t.dataset.pic){$('#zImg').src=t.dataset.pic;$('#zImg').alt=t.querySelector('img').alt;$('#dZoom').showModal();return}
  if(t.dataset.dl){toast('Đang tải bộ cài. Xong thì nháy đúp tệp .bat để cài');return}
  if(t.dataset.info){showGuide(t.dataset.info);return}
