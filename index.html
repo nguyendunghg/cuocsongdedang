@@ -284,7 +284,7 @@ dialog::backdrop{background:#0d3b3c99}
 .gupd{background:#fff8d9;border-radius:14px;padding:16px}
 .gzip{background:#fff8d9;border-radius:14px;padding:16px;scroll-margin-top:84px}
 .gzip summary{cursor:pointer;font-weight:700}
-.gzip p{margin:10px 0}.gzip ol{margin:0;padding-left:22px;display:grid;gap:10px}
+.gzip p{margin:10px 0}.gzip h5{margin:18px 0 8px;font-size:16px}.gzip .cau{background:#fff;border-left:4px solid var(--acc);border-radius:8px;padding:12px 14px}.gzip a.btn{color:#fff;background:var(--pri);margin-bottom:8px}.gzip ol{margin:0;padding-left:22px;display:grid;gap:10px}
 .gzip a{color:var(--hl);font-weight:700;overflow-wrap:anywhere}
 .cp{display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:middle}
 .cp code{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;overflow-wrap:anywhere;min-width:0}
@@ -369,7 +369,7 @@ if(mau==='2'||mau==='4'){
    <div class="step"><b><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg></b><strong>4. Mở phần mềm và dùng</strong><p>Tải lại trang V20 hoặc trang CSDL Khám sức khỏe (F5). Lần sau cập nhật chỉ cần chạy lại bộ cài.</p></div>
   </div>
   <div class="warn rv"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><p><strong>Windows báo “Windows protected your PC”?</strong> Đây là cảnh báo chung cho tệp tải từ Internet chưa có chữ ký số. Bấm <b>More info</b> → <b>Run anyway</b> để chạy. Nếu trình duyệt hỏi giữ tệp, chọn <b>Giữ lại</b>.</p></div>
-  <div class="warn rv"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><p><strong>Windows báo “Smart App Control blocked a file that may be unsafe”?</strong> Máy đó chặn mọi tệp .bat tải từ mạng và không có nút cho chạy tiếp. Dùng bản ZIP, không cần chạy .bat: mở <b>Hướng dẫn cài đặt</b> của tiện ích cần dùng, làm theo khung vàng ở đầu.</p></div>
+  <div class="warn rv"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><p><strong>Windows báo “Smart App Control blocked a file that may be unsafe”?</strong> Máy đó chặn mọi tệp .bat tải từ mạng và không có nút cho chạy tiếp. Ở tiện ích cần dùng, bấm <b>Bị Smart App Control chặn?</b> để xem cách xử lý và mở thẳng trang cài đặt của Windows.</p></div>
  </div>
 </section>
 
@@ -482,7 +482,7 @@ function renderFeat(){
      <div class="getrow">${dlBtn(a,'big')}<div class="cnt"><b data-c="${id}">${num(a.id)}</b><span>lượt tải</span></div></div>
      ${a.fileName?`<div class="fname">${esc(a.fileName)} · ${size(a.fileSize)}${a.updated?' · cập nhật '+day(a.updated):''}</div>`:''}
      ${a.req?`<div class="req"><b>Yêu cầu:</b> ${esc(a.req)}</div>`:''}
-     <div class="links"><button type="button" data-info="${id}"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Hướng dẫn cài đặt</button>${a.zip?`<button type="button" data-zipinfo="${id}">Windows chặn tệp .bat? Dùng bản ZIP</button>`:''}</div>
+     <div class="links"><button type="button" data-info="${id}"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Hướng dẫn cài đặt</button><button type="button" data-sac="${id}">Bị Smart App Control chặn?</button></div>
     </div>
    </div></article>`}).join('');
  list.forEach(a=>{view[a.id]={k:0,n:(a.shots||[]).filter(Boolean).length,caps:a.caps||[],stop:false};kick(a.id)});
@@ -557,12 +557,12 @@ function render(){
  $('#bars').innerHTML=ranked.map(a=>`<div class="bar2"><span class="n">${esc(a.name)}</span><span class="t"><i style="width:${((tot[a.id]||0)/max*100).toFixed(1)}%"></i></span><span class="v">${num(a.id)}</span></div>`).join('');
 }
 
-/* Máy bật Smart App Control chặn mọi tệp .bat tải từ mạng: tải ZIP, giải nén vào C:\, nạp thư mục bằng tay */
-function zipBox(a){
+/* Máy bật Smart App Control chặn mọi tệp .bat tải từ mạng, không có nút cho chạy tiếp.
+   Cách ZIP (khi apps.js có mục zip): giải nén vào C:\, nạp thư mục bằng tay. Cách tắt: mở thẳng trang cài đặt, người dùng tự tắt. */
+const copy=t=>`<span class="cp"><code>${esc(t)}</code><button type="button" data-copy="${esc(t)}">Chép</button></span>`;
+function zipWay(a){
  const z=a.zip;if(!z)return '';
- const copy=t=>`<span class="cp"><code>${esc(t)}</code><button type="button" data-copy="${esc(t)}">Chép</button></span>`;
- return `<details class="gzip" id="iZip"><summary>Windows báo “Smart App Control blocked a file…”? Cài bằng bản ZIP</summary>
-  <p>Smart App Control chặn mọi tệp .bat tải từ mạng và không có nút cho chạy tiếp, nên bộ cài chưa chép gì vào máy. Bản ZIP không cần chạy tệp nào, cũng không phải tắt bảo vệ của Windows.</p>
+ return `<h5>Cách 1 (nên dùng): cài bằng bản ZIP, không phải tắt gì</h5>
   <ol>
    <li><a href="${esc(zipHref(a))}" data-dlzip>Tải ${esc(z.fileName)}</a> (${size(z.fileSize)}).</li>
    <li>Trong thư mục Tải xuống, bấm chuột phải vào tệp ZIP, chọn <b>Extract All…</b> (Giải nén tất cả).</li>
@@ -571,9 +571,22 @@ function zipBox(a){
    <li>Chép ${copy(z.dir)}, dán vào thanh địa chỉ của hộp chọn thư mục, nhấn Enter rồi bấm <b>Chọn thư mục</b>.</li>
    <li>${esc(z.use)}</li>
   </ol>
-  <p>Đừng xoá hay đổi tên thư mục này. Khi có bản mới, giải nén đè lên rồi bấm nút tải lại (↻) ở thẻ tiện ích. Muốn gỡ, bấm “Gỡ bỏ” ở thẻ tiện ích rồi xoá thư mục.</p></details>`;
+  <p>Đừng xoá hay đổi tên thư mục này. Khi có bản mới, giải nén đè lên rồi bấm nút tải lại (↻) ở thẻ tiện ích. Muốn gỡ, bấm “Gỡ bỏ” ở thẻ tiện ích rồi xoá thư mục.</p>`;
 }
-function showGuide(id,zip){
+function sacBox(a){
+ return `<details class="gzip" id="iSac"><summary>Windows báo “Smart App Control blocked a file…”? Xem cách xử lý</summary>
+  <p>Smart App Control của Windows 11 chặn mọi tệp .bat tải từ mạng và không có nút cho chạy tiếp, nên bộ cài chưa chép gì vào máy.</p>
+  ${zipWay(a)}
+  <h5>${a.zip?'Cách 2: tắt':'Tắt'} Smart App Control rồi chạy bộ cài</h5>
+  <p class="cau"><b>Đọc trước khi tắt:</b> tắt rồi thì Windows không còn chặn ứng dụng lạ, cho mọi phần mềm chứ không riêng tiện ích này. Windows 11 đã cập nhật đủ thường bật lại được, nhưng máy chưa cập nhật hoặc đã tắt gửi dữ liệu chẩn đoán tuỳ chọn có thể phải cài lại Windows mới bật lại được. Máy của cơ quan thì hỏi người quản lý máy trước.</p>
+  <ol>
+   <li><a class="btn" href="windowsdefender://smartapp/">Mở trang Smart App Control</a><br>Trình duyệt hỏi thì bấm <b>Open</b> (Mở). Không mở được thì vào <b>Windows Security</b> → <b>App &amp; browser control</b> → <b>Smart App Control settings</b>.</li>
+   <li>Chọn <b>Off</b> (Tắt), rồi xác nhận nếu Windows hỏi.</li>
+   <li>Nháy đúp chạy lại tệp ${esc(a.fileName||'.bat')}. Nếu hiện “Windows protected your PC”, bấm <b>More info</b> → <b>Run anyway</b>.</li>
+   <li>Cài xong, mở lại trang ở bước 1 và chọn <b>On</b> (Bật) nếu máy cho phép. Tiện ích đã nạp vào trình duyệt vẫn dùng được.</li>
+  </ol></details>`;
+}
+function showGuide(id,sac){
  const a=apps.find(x=>x.id===id);if(!a)return;
  const steps=a.steps||[];
  const pic=(s,alt)=>`<button type="button" class="gpic" data-pic="${esc(s.img)}" aria-label="Phóng to ảnh: ${esc(alt)}"><img src="${esc(s.img)}" alt="${esc(alt)}" loading="lazy"></button>`;
@@ -581,14 +594,14 @@ function showGuide(id,zip){
  $('#iName').textContent='Cài đặt '+a.name;
  $('#iBody').innerHTML=`<p class="txt"><b>Yêu cầu:</b> ${esc(a.req||'')}</p>
   ${a.video?`<figure class="gvid"><div><video playsinline preload="none" poster="${esc(a.video.poster)}" src="${esc(a.video.src)}" aria-label="Video cài đặt ${esc(a.name)}"></video><button type="button" data-play aria-label="Phát video cài đặt ${esc(a.name)}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button></div><figcaption>Video minh hoạ các bước, không có tiếng (${esc(a.video.info)}). Bên dưới là từng bước bằng hình.</figcaption></figure>`:''}
-  ${zipBox(a)}
+  ${sacBox(a)}
   ${steps.length?`<ol class="gsteps">${steps.map((s,i)=>`<li><h4><i>${i+1}</i>${esc(s.t)}</h4><p>${text(s)}</p>${pic(s,`Bước ${i+1}: ${s.t}`)}</li>`).join('')}</ol>`:`<p class="txt">${esc(a.guide||'')}</p>`}
   ${a.update?`<div class="gupd"><h4>${esc(a.update.t)}</h4><p>${text(a.update)}</p>${pic(a.update,a.update.t)}</div>`:''}
   ${(a.notes||[]).map(n=>`<p class="gnote">${esc(n)}</p>`).join('')}
   <p class="hint">Hình minh hoạ, màn hình trên máy có thể khác đôi chút. Bấm vào hình để phóng to.</p>`;
  $('#iFoot').innerHTML=hasFile(a)?dlBtn(a):'<span class="hint">Tệp đang được chuẩn bị.</span>';
  $('#dInfo').showModal();$('#dInfo').scrollTop=0;
- if(zip&&a.zip){$('#iZip').open=true;$('#iZip').scrollIntoView()}
+ if(sac){$('#iSac').open=true;$('#iSac').scrollIntoView()}
 }
 
 document.addEventListener('click',e=>{
@@ -600,7 +613,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.dl){toast('Đang tải bộ cài. Xong thì nháy đúp tệp .bat để cài');return}
  if('dlzip' in t.dataset){toast('Đang tải bản ZIP. Xong thì bấm chuột phải vào tệp, chọn Extract All');return}
  if(t.dataset.copy){navigator.clipboard.writeText(t.dataset.copy).then(()=>{t.textContent='Đã chép';setTimeout(()=>t.textContent='Chép',1600)},()=>{getSelection().selectAllChildren(t.previousElementSibling);toast('Đã bôi đen, nhấn Ctrl+C để chép')});return}
- if(t.dataset.zipinfo){showGuide(t.dataset.zipinfo,true);return}
+ if(t.dataset.sac){showGuide(t.dataset.sac,true);return}
  if(t.dataset.info){showGuide(t.dataset.info);return}
  if(t.dataset.go){const v=view[t.dataset.go];if(v){v.stop=true;v.user=true;show(t.dataset.go,v.k+Number(t.dataset.dir))}return}
  if(t.dataset.th){const v=view[t.dataset.th];if(v){v.stop=true;v.user=true;show(t.dataset.th,Number(t.dataset.k))}return}
