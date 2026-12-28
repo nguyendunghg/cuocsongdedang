@@ -70,4 +70,77 @@ document.querySelectorAll('#install .step').forEach((s,i)=>{
  else{b.textContent=4-i;t.textContent=t.textContent.replace(/^\d+\.\s*/,'')}
 });
 if(['#nm-apps','#install','#top'].includes(location.hash))$(location.hash).scrollIntoView();
+
+/* ---- Hoa đào rơi: bông đào 5 cánh nhỏ và cánh đào hồng phấn bay theo gió, có nút bật/tắt ở cuối trang ---- */
+const cv=document.createElement('canvas');cv.id='nm-dao';cv.setAttribute('aria-hidden','true');document.body.append(cv);
+const c=cv.getContext('2d'),slow=matchMedia('(prefers-reduced-motion: reduce)');
+const mk=(w,h,fn)=>{const b=document.createElement('canvas');b.width=w;b.height=h;fn(b.getContext('2d'),w,h);return b};
+/* Vẽ sẵn cánh hoa đào (có khía lõm nhẹ ở đầu cánh) và bông đào 5 cánh để chạy mượt */
+const petalPath=(g,s)=>{
+ g.beginPath();g.moveTo(0,s*.84);
+ g.bezierCurveTo(-s*.74,s*.42,-s*.78,-s*.5,-s*.18,-s*.86);
+ g.quadraticCurveTo(0,-s*.6,s*.18,-s*.86);
+ g.bezierCurveTo(s*.78,-s*.5,s*.74,s*.42,0,s*.84);g.closePath();
+};
+const PETALS=[['#eb5584','#ff9eba','#ffd4e2'],['#e24677','#ff8caf','#ffc7da'],['#f36d97','#ffb2ca','#ffe0eb']].map(([a,b,d])=>mk(48,56,(g,w,h)=>{
+ g.translate(w/2,h/2);const gr=g.createLinearGradient(0,22,0,-22);gr.addColorStop(0,a);gr.addColorStop(.52,b);gr.addColorStop(1,d);
+ petalPath(g,26);g.fillStyle=gr;g.fill();g.lineWidth=1.2;g.strokeStyle='#d9447378';g.stroke();
+ g.beginPath();g.moveTo(0,15);g.quadraticCurveTo(1.5,0,0,-12);g.strokeStyle='#ffffff88';g.lineWidth=1.2;g.stroke();
+}));
+const FLOWERS=[['#e24878','#ff96b6','#ffd5e3'],['#ed5f8c','#ffacc6','#ffe2ec']].map(([a,b,d])=>mk(80,80,(g,w,h)=>{
+ g.translate(w/2,h/2);
+ for(let i=0;i<5;i++){
+  g.save();g.rotate(i*Math.PI*2/5);g.translate(0,-18.5);
+  const gr=g.createLinearGradient(0,16,0,-16);gr.addColorStop(0,a);gr.addColorStop(.52,b);gr.addColorStop(1,d);
+  petalPath(g,18.5);g.fillStyle=gr;g.fill();g.lineWidth=1;g.strokeStyle='#d63f6f66';g.stroke();g.restore();
+ }
+ g.beginPath();g.arc(0,0,5.6,0,Math.PI*2);g.fillStyle='#d93e6d';g.fill();
+ for(let i=0;i<8;i++){
+  const ang=i*Math.PI*2/8+.2;const x=Math.cos(ang)*11.5,y=Math.sin(ang)*11.5;
+  g.beginPath();g.moveTo(0,0);g.lineTo(x,y);g.strokeStyle='#ffe785';g.lineWidth=1.5;g.stroke();
+  g.beginPath();g.arc(x,y,2,0,Math.PI*2);g.fillStyle='#f6b700';g.fill();
+ }
+}));
+let W=0,H=0,ps=[],raf=0,last=0,on=true;
+try{on=localStorage.getItem('nm_dao')!=='0'}catch(e){}
+const spawn=(top)=>{
+ const isFl=Math.random()<.34,z=.62+Math.random()*.58;
+ return{
+  isFl,img:isFl?FLOWERS[Math.random()*FLOWERS.length|0]:PETALS[Math.random()*PETALS.length|0],
+  x:Math.random()*(W||innerWidth),y:top?-34-Math.random()*70:Math.random()*(H||innerHeight),
+  z,sz:(isFl?26:16)*z,vy:(22+Math.random()*22)*z,vx:(-8+Math.random()*16)*z,
+  rot:Math.random()*6.28,vr:(-.9+Math.random()*1.8)*(isFl?.55:1),
+  sw:Math.random()*6.28,vsw:.8+Math.random()*1.1,amp:(12+Math.random()*18)*z,
+  fl:Math.random()*6.28,vfl:isFl?.7+Math.random()*.7:1.4+Math.random()*1.6,
+  al:.72+z*.23
+ };
+};
+function resize(){
+ const r=Math.min(devicePixelRatio||1,2),ow=W||innerWidth,oh=H||innerHeight;
+ W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;c.setTransform(r,0,0,r,0,0);
+ const n=Math.max(16,Math.min(42,Math.round(W/36)+8));
+ ps.forEach(p=>{p.x=p.x/ow*W;p.y=p.y/oh*H});
+ while(ps.length<n)ps.push(spawn(false));
+ if(ps.length>n)ps.length=n;
+}
+function frame(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;c.clearRect(0,0,W,H);
+ const wind=Math.sin(t*.00035)*14+Math.sin(t*.0009)*6;
+ for(const p of ps){
+  p.sw+=p.vsw*dt;p.fl+=p.vfl*dt;p.rot+=p.vr*dt;
+  p.y+=p.vy*dt;p.x+=(p.vx+wind*p.z*.65+Math.cos(p.sw)*p.amp*.65)*dt;
+  if(p.y>H+32){Object.assign(p,spawn(true));p.x=Math.random()*W}
+  else if(p.x<-40)p.x=W+32;
+  else if(p.x>W+40)p.x=-32;
+  const sy=p.isFl?.76+.24*Math.cos(p.fl):.34+.66*Math.abs(Math.cos(p.fl));
+  c.save();c.globalAlpha=p.al;c.translate(p.x,p.y);c.rotate(p.rot);c.scale(1,sy);
+  const w=p.sz,h=p.isFl?w:w*1.2;c.drawImage(p.img,-w/2,-h/2,w,h);c.restore();
+ }
+ raf=requestAnimationFrame(frame);
+}
+function run(){cancelAnimationFrame(raf);const go=on&&!slow.matches&&!document.hidden;if(go){last=performance.now();raf=requestAnimationFrame(frame)}else c.clearRect(0,0,W,H)}
+resize();run();addEventListener('resize',resize);document.addEventListener('visibilitychange',run);slow.addEventListener('change',run);
+add($('footer .wrap'),'<button type="button" id="nmDaoBtn"></button>','beforeend');
+const btn=$('#nmDaoBtn'),label=()=>{btn.textContent=on?'Tắt hoa đào rơi':'Bật hoa đào rơi';btn.hidden=slow.matches};label();
+btn.addEventListener('click',()=>{on=!on;try{localStorage.setItem('nm_dao',on?'1':'0')}catch(e){}label();run()});
 })();
