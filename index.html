@@ -282,6 +282,13 @@ dialog::backdrop{background:#0d3b3c99}
 .gpic{display:block;width:100%;height:auto;padding:0;background:var(--pri2);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
 .gpic img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain}
 .gupd{background:#fff8d9;border-radius:14px;padding:16px}
+.gzip{background:#fff8d9;border-radius:14px;padding:16px;scroll-margin-top:84px}
+.gzip summary{cursor:pointer;font-weight:700}
+.gzip p{margin:10px 0}.gzip ol{margin:0;padding-left:22px;display:grid;gap:10px}
+.gzip a{color:var(--hl);font-weight:700;overflow-wrap:anywhere}
+.cp{display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:middle}
+.cp code{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;overflow-wrap:anywhere;min-width:0}
+.cp button{flex:none;min-height:36px;padding:0 12px;font-size:14px;background:var(--pri);color:#fff}
 .gnote{margin:0;padding-left:14px;border-left:4px solid var(--line)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;transition:transform .3s;max-width:calc(100vw - 32px)}
 #toast.on{transform:translateX(-50%)}
@@ -362,6 +369,7 @@ if(mau==='2'||mau==='4'){
    <div class="step"><b><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg></b><strong>4. Mở phần mềm và dùng</strong><p>Tải lại trang V20 hoặc trang CSDL Khám sức khỏe (F5). Lần sau cập nhật chỉ cần chạy lại bộ cài.</p></div>
   </div>
   <div class="warn rv"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><p><strong>Windows báo “Windows protected your PC”?</strong> Đây là cảnh báo chung cho tệp tải từ Internet chưa có chữ ký số. Bấm <b>More info</b> → <b>Run anyway</b> để chạy. Nếu trình duyệt hỏi giữ tệp, chọn <b>Giữ lại</b>.</p></div>
+  <div class="warn rv"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><p><strong>Windows báo “Smart App Control blocked a file that may be unsafe”?</strong> Máy đó chặn mọi tệp .bat tải từ mạng và không có nút cho chạy tiếp. Dùng bản ZIP, không cần chạy .bat: mở <b>Hướng dẫn cài đặt</b> của tiện ích cần dùng, làm theo khung vàng ở đầu.</p></div>
  </div>
 </section>
 
@@ -437,6 +445,7 @@ function icon(a){
  return `<div class="ico" style="background:${c}">${esc(initials(a.name))}</div>`;
 }
 function href(a){return safeLink(a.link)||(a.tag&&a.fileName&&REPO?`https://github.com/${REPO}/releases/download/${encodeURIComponent(a.tag)}/${encodeURIComponent(a.fileName)}`:'')}
+const zipHref=a=>a.zip?href({tag:a.zip.tag,fileName:a.zip.fileName}):'';
 function hasFile(a){return !!href(a)}
 function dlBtn(a,cls){return hasFile(a)?`<a class="btn dl ${cls||''}" data-dl="${esc(a.id)}" href="${esc(href(a))}"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Tải về</a>`:`<span class="btn dl ${cls||''}" aria-disabled="true">Sắp có</span>`}
 const feats=a=>Array.isArray(a.feats)?a.feats.filter(Boolean):String(a.feats||'').split('\n').map(s=>s.trim()).filter(Boolean);
@@ -473,7 +482,7 @@ function renderFeat(){
      <div class="getrow">${dlBtn(a,'big')}<div class="cnt"><b data-c="${id}">${num(a.id)}</b><span>lượt tải</span></div></div>
      ${a.fileName?`<div class="fname">${esc(a.fileName)} · ${size(a.fileSize)}${a.updated?' · cập nhật '+day(a.updated):''}</div>`:''}
      ${a.req?`<div class="req"><b>Yêu cầu:</b> ${esc(a.req)}</div>`:''}
-     <div class="links"><button type="button" data-info="${id}"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Hướng dẫn cài đặt</button></div>
+     <div class="links"><button type="button" data-info="${id}"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Hướng dẫn cài đặt</button>${a.zip?`<button type="button" data-zipinfo="${id}">Windows chặn tệp .bat? Dùng bản ZIP</button>`:''}</div>
     </div>
    </div></article>`}).join('');
  list.forEach(a=>{view[a.id]={k:0,n:(a.shots||[]).filter(Boolean).length,caps:a.caps||[],stop:false};kick(a.id)});
@@ -548,7 +557,23 @@ function render(){
  $('#bars').innerHTML=ranked.map(a=>`<div class="bar2"><span class="n">${esc(a.name)}</span><span class="t"><i style="width:${((tot[a.id]||0)/max*100).toFixed(1)}%"></i></span><span class="v">${num(a.id)}</span></div>`).join('');
 }
 
-function showGuide(id){
+/* Máy bật Smart App Control chặn mọi tệp .bat tải từ mạng: tải ZIP, giải nén vào C:\, nạp thư mục bằng tay */
+function zipBox(a){
+ const z=a.zip;if(!z)return '';
+ const copy=t=>`<span class="cp"><code>${esc(t)}</code><button type="button" data-copy="${esc(t)}">Chép</button></span>`;
+ return `<details class="gzip" id="iZip"><summary>Windows báo “Smart App Control blocked a file…”? Cài bằng bản ZIP</summary>
+  <p>Smart App Control chặn mọi tệp .bat tải từ mạng và không có nút cho chạy tiếp, nên bộ cài chưa chép gì vào máy. Bản ZIP không cần chạy tệp nào, cũng không phải tắt bảo vệ của Windows.</p>
+  <ol>
+   <li><a href="${esc(zipHref(a))}" data-dlzip>Tải ${esc(z.fileName)}</a> (${size(z.fileSize)}).</li>
+   <li>Trong thư mục Tải xuống, bấm chuột phải vào tệp ZIP, chọn <b>Extract All…</b> (Giải nén tất cả).</li>
+   <li>Xoá đường dẫn có sẵn trong ô, thay bằng ${copy('C:\\')} rồi bấm <b>Extract</b>. Nếu Windows hỏi quyền, bấm <b>Continue</b>. Nếu hỏi tệp trùng, chọn thay thế.</li>
+   <li>Mở ${copy('chrome://extensions')} trên Chrome hoặc ${copy('coccoc://extensions')} trên Cốc Cốc, bật <b>Chế độ dành cho nhà phát triển</b>, bấm <b>Tải tiện ích đã giải nén</b>.</li>
+   <li>Chép ${copy(z.dir)}, dán vào thanh địa chỉ của hộp chọn thư mục, nhấn Enter rồi bấm <b>Chọn thư mục</b>.</li>
+   <li>${esc(z.use)}</li>
+  </ol>
+  <p>Đừng xoá hay đổi tên thư mục này. Khi có bản mới, giải nén đè lên rồi bấm nút tải lại (↻) ở thẻ tiện ích. Muốn gỡ, bấm “Gỡ bỏ” ở thẻ tiện ích rồi xoá thư mục.</p></details>`;
+}
+function showGuide(id,zip){
  const a=apps.find(x=>x.id===id);if(!a)return;
  const steps=a.steps||[];
  const pic=(s,alt)=>`<button type="button" class="gpic" data-pic="${esc(s.img)}" aria-label="Phóng to ảnh: ${esc(alt)}"><img src="${esc(s.img)}" alt="${esc(alt)}" loading="lazy"></button>`;
@@ -556,12 +581,14 @@ function showGuide(id){
  $('#iName').textContent='Cài đặt '+a.name;
  $('#iBody').innerHTML=`<p class="txt"><b>Yêu cầu:</b> ${esc(a.req||'')}</p>
   ${a.video?`<figure class="gvid"><div><video playsinline preload="none" poster="${esc(a.video.poster)}" src="${esc(a.video.src)}" aria-label="Video cài đặt ${esc(a.name)}"></video><button type="button" data-play aria-label="Phát video cài đặt ${esc(a.name)}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button></div><figcaption>Video minh hoạ các bước, không có tiếng (${esc(a.video.info)}). Bên dưới là từng bước bằng hình.</figcaption></figure>`:''}
+  ${zipBox(a)}
   ${steps.length?`<ol class="gsteps">${steps.map((s,i)=>`<li><h4><i>${i+1}</i>${esc(s.t)}</h4><p>${text(s)}</p>${pic(s,`Bước ${i+1}: ${s.t}`)}</li>`).join('')}</ol>`:`<p class="txt">${esc(a.guide||'')}</p>`}
   ${a.update?`<div class="gupd"><h4>${esc(a.update.t)}</h4><p>${text(a.update)}</p>${pic(a.update,a.update.t)}</div>`:''}
   ${(a.notes||[]).map(n=>`<p class="gnote">${esc(n)}</p>`).join('')}
   <p class="hint">Hình minh hoạ, màn hình trên máy có thể khác đôi chút. Bấm vào hình để phóng to.</p>`;
  $('#iFoot').innerHTML=hasFile(a)?dlBtn(a):'<span class="hint">Tệp đang được chuẩn bị.</span>';
  $('#dInfo').showModal();$('#dInfo').scrollTop=0;
+ if(zip&&a.zip){$('#iZip').open=true;$('#iZip').scrollIntoView()}
 }
 
 document.addEventListener('click',e=>{
@@ -571,6 +598,9 @@ document.addEventListener('click',e=>{
  if('play' in t.dataset){const v=t.previousElementSibling;v.controls=true;t.remove();v.focus();v.play().catch(()=>{});return}
  if(t.dataset.pic){$('#zImg').src=t.dataset.pic;$('#zImg').alt=t.querySelector('img').alt;$('#dZoom').showModal();return}
  if(t.dataset.dl){toast('Đang tải bộ cài. Xong thì nháy đúp tệp .bat để cài');return}
+ if('dlzip' in t.dataset){toast('Đang tải bản ZIP. Xong thì bấm chuột phải vào tệp, chọn Extract All');return}
+ if(t.dataset.copy){navigator.clipboard.writeText(t.dataset.copy).then(()=>{t.textContent='Đã chép';setTimeout(()=>t.textContent='Chép',1600)},()=>{getSelection().selectAllChildren(t.previousElementSibling);toast('Đã bôi đen, nhấn Ctrl+C để chép')});return}
+ if(t.dataset.zipinfo){showGuide(t.dataset.zipinfo,true);return}
  if(t.dataset.info){showGuide(t.dataset.info);return}
  if(t.dataset.go){const v=view[t.dataset.go];if(v){v.stop=true;v.user=true;show(t.dataset.go,v.k+Number(t.dataset.dir))}return}
  if(t.dataset.th){const v=view[t.dataset.th];if(v){v.stop=true;v.user=true;show(t.dataset.th,Number(t.dataset.k))}return}

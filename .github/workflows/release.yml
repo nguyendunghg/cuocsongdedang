@@ -17,5 +17,7 @@ jobs:
         run: |
           for d in installers/*/; do
             tag=$(basename "$d")
-            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" "$d"* --title "$tag" --notes "Tải bộ cài .bat bên dưới, nháy đúp để cài."
+            note="Tải bộ cài .bat bên dưới, nháy đúp để cài."
+            case "$tag" in *-zip) note="Bản ZIP cho máy bị Smart App Control chặn tệp .bat. Cách cài: https://dunglab.io.vn/";; esac
+            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" "$d"* --title "$tag" --notes "$note"
           done

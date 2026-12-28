@@ -12,3 +12,4 @@ Trang giới thiệu và tải các tiện ích của Nguyễn Dũng: https://du
 - `quan-tri-chat.html`: trang chủ trang đăng nhập để đọc và trả lời tin nhắn.
 - `database.rules.json`: quy tắc truy cập của chat. Dán vào Firebase, Realtime Database, tab Rules, rồi bấm Publish. Người được trả lời chat khai ở nhánh `admins/<UID> = true`.
 - `installers/<id>-v<phiên bản>/`: bộ cài. Khi có thư mục mới, GitHub tự tạo bản phát hành để mọi người tải và đếm lượt tải.
+- `tools/tao-zip.py`: tạo bản ZIP từ bộ cài .bat (thư mục `installers/<id>-v<phiên bản>-zip/`), cho máy bật Smart App Control vì Windows chặn mọi tệp .bat tải từ mạng. Ra bản mới thì chạy lại và sửa mục `zip` trong `apps.js`.

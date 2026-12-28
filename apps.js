@@ -2,12 +2,14 @@
    Ra bản mới: 1) đặt bộ cài vào installers/<id>-v<phiên bản>/  2) sửa ver, tag, fileName, fileSize, news, updated bên dưới.
    Lượt tải các bản cũ vẫn được cộng dồn theo id, nên đừng đổi id.
    steps = hướng dẫn cài đặt bằng hình (t: tên bước, d: mô tả, img: ảnh; {file} tự thay bằng fileName), update = cách cập nhật khi đã có bản trước, notes = lưu ý.
+   zip = bản không cần chạy .bat, cho máy bị Smart App Control chặn (tạo bằng tools/tao-zip.py; dir: thư mục sau khi giải nén vào C:\, use: cách mở để dùng).
    video = video minh hoạ các bước (info: độ dài và dung lượng), hiện phía trên các bước bằng hình.
    Ảnh trong img/huong-dan/ và video không ghi số phiên bản, nên ra bản mới không phải làm lại. */
 window.REPO='nguyendunghg/cuocsongdedang'; // tên kho GitHub chứa các bản phát hành
 window.APPS=[
  {id:'csdl-ksk',featured:true,name:'Tiện ích CSDL Khám sức khỏe',ver:'2.5.1',cat:'Tiện ích trình duyệt',color:'#0f9aa8',iconId:'img/icon-ksk.svg',
   tag:'csdl-ksk-v2.5.1-2',fileName:'CaiDat_TienIch_CSDL_KhamSucKhoe_1Click.bat',fileSize:897778,updated:Date.parse('2026-12-25'),
+  zip:{tag:'csdl-ksk-v2.5.1-zip',fileName:'CSDL_KhamSucKhoe_2.5.1.zip',fileSize:650705,dir:'C:\\TienIch_YTe\\CSDL_KhamSucKhoe',use:'Mở trang admin.csdlksk.vn, bấm bong bóng ở mép phải màn hình.'},
   short:'Xuất danh sách phiếu khám ra Excel, lọc phiếu trùng và chèn ảnh chữ ký trên trang CSDL Khám sức khỏe.',
   desc:'Trang CSDL Khám sức khỏe chia danh sách phiếu thành nhiều trang nhỏ, nên muốn tổng hợp hay tìm người bị nhập trùng thường phải làm tay. Tiện ích này tự lật từng trang và gom lại thành một file Excel, chỉ ra phiếu trùng, và chèn ảnh chữ ký vào khung ký chỉ bằng một lần kéo thả.',
   feats:['Tự quét danh sách phiếu khám qua nhiều trang, báo thời gian còn lại rồi xuất ra một file Excel','Dừng giữa chừng hoặc lỡ nhấn F5 vẫn quét tiếp được phần còn lại','Lọc phiếu trùng theo họ tên, 3 số đầu và 3 số cuối của số định danh, năm sinh; dùng được cả file .xls, .xlsx có sẵn','Xuất danh sách trùng hoặc danh sách đã bỏ trùng','Chèn ảnh chữ ký kèm họ tên vào khung ký, tự xoá nền trắng, xem trước trên phiếu','Bảng thu nhỏ thành bong bóng ở mép màn hình, kéo đi chỗ khác được','Xử lý ngay trên máy, không gửi dữ liệu đi đâu'],
@@ -21,7 +23,7 @@ window.APPS=[
    {t:'Nếu Windows hỏi, cho phép chạy',d:'Khi hiện “Windows protected your PC”, bấm “More info” rồi “Run anyway”. Không thấy bảng này thì bỏ qua bước.',img:'img/huong-dan/windows-hoi.webp'},
    {t:'Bật Chế độ dành cho nhà phát triển',d:'Trình duyệt tự mở trang hướng dẫn và trang Tiện ích. Nếu trang Tiện ích chưa hiện, gõ chrome://extensions vào thanh địa chỉ rồi nhấn Enter. Gạt nút ở góc trên bên phải sang màu xanh.',img:'img/huong-dan/mo-tien-ich.webp'},
    {t:'Bấm “Tải tiện ích đã giải nén”',d:'Nút này hiện ra sau khi bật chế độ ở bước trên. Bấm vào, hộp chọn thư mục sẽ mở ra.',img:'img/huong-dan/nap-tien-ich.webp'},
-   {t:'Dán đường dẫn rồi chọn thư mục',d:'Bộ cài đã chép sẵn đường dẫn. Bấm vào thanh địa chỉ của hộp thoại, nhấn Ctrl+V, nhấn Enter, rồi bấm “Chọn thư mục”.',img:'img/huong-dan/ksk-thu-muc.webp'},
+   {t:'Dán đường dẫn rồi chọn thư mục',d:'Bộ cài đã chép sẵn đường dẫn. Bấm vào thanh địa chỉ của hộp thoại, nhấn Ctrl+V, nhấn Enter, rồi bấm “Chọn thư mục”. Nếu dán ra nội dung khác thì bộ cài chưa chạy xong: nháy đúp chạy lại bộ cài, hoặc dùng bản ZIP ở đầu hướng dẫn này.',img:'img/huong-dan/ksk-thu-muc.webp'},
    {t:'Kiểm tra tiện ích đã bật',d:'Thẻ tiện ích hiện trong danh sách và công tắc màu xanh là đã cài xong. Chỉ cần làm một lần.',img:'img/huong-dan/ksk-xong.webp'},
    {t:'Mở trang và dùng',d:'Mở trang admin.csdlksk.vn, bấm bong bóng ở mép phải màn hình để mở bảng tiện ích.',img:'img/ksk-tong-quan.webp'}],
   notes:['Cập nhật bản mới: chỉ cần chạy lại tệp cài, ảnh chữ ký và họ tên đã nhập vẫn còn. Nếu đang dùng bản 2.1 trở về trước, bấm thêm nút tải lại (↻) ở thẻ tiện ích một lần.','File Excel xuất ra có thông tin cá nhân của người khám, cần cất giữ cẩn thận. Chỉ dùng ảnh chữ ký của chính mình hoặc khi người ký đã đồng ý.'],
@@ -29,6 +31,7 @@ window.APPS=[
   caps:['Ba việc trong một bảng: lọc trùng, xuất Excel và chữ ký','Quét hết các trang rồi tải về một file Excel','Tìm người bị nhập trùng từ file Excel hoặc từ dữ liệu vừa quét','Tải ảnh chữ ký lên, xem trước rồi chèn vào khung ký']},
  {id:'doi-chieu-bhyt',featured:true,name:'Đối chiếu BHYT',ver:'3.4.2',cat:'Tiện ích trình duyệt',color:'#e8251a',iconId:'img/icon-bhyt.svg',
   tag:'doi-chieu-bhyt-v3.4.2',fileName:'CaiDat_DoiChieuBHYT_1Click_3.4.2.bat',fileSize:1677310,updated:Date.parse('2026-12-25'),
+  zip:{tag:'doi-chieu-bhyt-v3.4.2-zip',fileName:'DoiChieuBHYT_3.4.2.zip',fileSize:1217895,dir:'C:\\TienIch_YTe\\DoiChieu_BHYT',use:'Bấm biểu tượng Đối chiếu BHYT trên thanh công cụ của trình duyệt để mở. Cách này không tạo biểu tượng ngoài Desktop.'},
   short:'Tự lấy dữ liệu từ V20 và Cổng GDBHYT, đối chiếu lượt khám, chênh lệch tiền và kiểm tra thẻ BHYT.',
   desc:'Cuối kỳ, việc so khớp lượt khám giữa phần mềm V20 và Cổng Giám định BHYT thường phải làm tay trên hai file Excel. Đối chiếu BHYT làm việc đó trong một lần bấm: tự xuất file từ hai nơi, ghép từng lượt khám, tô đỏ chỗ lệch và cho xuất file Excel kết quả.',
   feats:['Một nút “Lấy dữ liệu và đối chiếu”: tự xuất Mẫu 79 (4210) từ V20 và danh sách hồ sơ từ Cổng GDBHYT rồi so khớp luôn','Chọn kỳ theo Ngày, Tháng, Quý hoặc Năm; bấm nhanh Hôm nay, Hôm qua, 7 ngày qua, Từ đầu tháng','Kết luận rõ ràng: số lượt sai lệch, thiếu hoặc thừa trên Cổng, tổng chi hai bên và phần chênh lệch','Lọc theo cột lệch, tìm tên không dấu, bấm một dòng để so từng trường','Kiểm tra thẻ BHYT trên cổng BHXH','Xuất Excel kết quả có tô màu và ghi chú từng ô lỗi'],
@@ -43,7 +46,7 @@ window.APPS=[
    {t:'Bấm OK để cài',d:'Hộp thoại Đối chiếu BHYT hiện ra, bấm OK. Khi bộ cài báo đã cài mới, bấm OK lần nữa. Nếu máy có cả hai trình duyệt, bộ cài hỏi thêm: Yes là Google Chrome, No là Cốc Cốc.',img:'img/huong-dan/bhyt-hop-thoai.webp'},
    {t:'Bật Chế độ dành cho nhà phát triển',d:'Gõ chrome://extensions vào thanh địa chỉ rồi nhấn Enter để mở trang Tiện ích. Gạt nút ở góc trên bên phải sang màu xanh.',img:'img/huong-dan/mo-tien-ich.webp'},
    {t:'Bấm “Tải tiện ích đã giải nén”',d:'Nút này hiện ra sau khi bật chế độ ở bước trên. Bấm vào, hộp chọn thư mục sẽ mở ra.',img:'img/huong-dan/nap-tien-ich.webp'},
-   {t:'Dán đường dẫn rồi chọn thư mục',d:'Bộ cài đã chép sẵn đường dẫn. Bấm vào thanh địa chỉ của hộp thoại, nhấn Ctrl+V, nhấn Enter, rồi bấm “Chọn thư mục”.',img:'img/huong-dan/bhyt-thu-muc.webp'},
+   {t:'Dán đường dẫn rồi chọn thư mục',d:'Bộ cài đã chép sẵn đường dẫn. Bấm vào thanh địa chỉ của hộp thoại, nhấn Ctrl+V, nhấn Enter, rồi bấm “Chọn thư mục”. Nếu dán ra nội dung khác thì bộ cài chưa chạy xong: nháy đúp chạy lại bộ cài, hoặc dùng bản ZIP ở đầu hướng dẫn này.',img:'img/huong-dan/bhyt-thu-muc.webp'},
    {t:'Kiểm tra tiện ích đã bật',d:'Thẻ tiện ích hiện trong danh sách và công tắc màu xanh là đã cài xong. Chỉ cần làm một lần.',img:'img/huong-dan/bhyt-xong.webp'},
    {t:'Mở công cụ ngoài Desktop',d:'Nháy đúp biểu tượng “Doi chieu BHYT” ngoài màn hình Desktop để bắt đầu dùng.',img:'img/huong-dan/bhyt-dung.webp'}],
   update:{t:'Đã cài bản trước?',d:'Chạy bộ cài mới, rồi chỉ cần bấm nút tải lại (↻) ở thẻ Đối chiếu BHYT trên trang Tiện ích. Không phải làm lại các bước nạp thư mục.',img:'img/huong-dan/bhyt-tai-lai.webp'},
@@ -52,6 +55,7 @@ window.APPS=[
   caps:['Kết luận ngay đầu trang: bao nhiêu lượt cần xử lý, lệch bao nhiêu tiền','Chọn kỳ theo Ngày, Tháng, Quý hoặc Năm rồi bấm một nút','Bấm một dòng để so từng trường V20 và Cổng','Kiểm tra thẻ BHYT trên cổng BHXH']},
  {id:'icd10-giokedon',featured:true,name:'Tra cứu ICD 10 & Kiểm tra giờ kê đơn',ver:'2.4.1',cat:'Tiện ích trình duyệt',color:'#0b5c73',iconId:'img/icon-icd.svg',
   tag:'icd10-giokedon-v2.4.1-2',fileName:'CaiDat_ICD10_GioKeDon_1Click_v2.4.1.bat',fileSize:1731728,updated:Date.parse('2026-12-25'),
+  zip:{tag:'icd10-giokedon-v2.4.1-zip',fileName:'ICD10_GioKeDon_2.4.1.zip',fileSize:1229923,dir:'C:\\CuocSongDeDang',use:'Mở lại trang v20.ytecoso.vn (nhấn F5) rồi dùng.'},
   short:'Một tiện ích cho V20 gộp cảnh báo mã ICD-10/YHCT 2026 và kiểm soát giờ khám.',
   desc:'Tiện ích chạy ngay trên phần mềm V20 (v20.ytecoso.vn), giúp nhân viên trạm y tế nhập đúng mã bệnh và kê đơn đúng giờ mà không phải chuyển qua lại nhiều cửa sổ.',
   feats:['Gợi ý mã ICD-10 2026 (TT06/2026, QĐ 1849) và mã YHCT ngay khi gõ vào ô bệnh trên V20, gõ không dấu cũng được','Ô mã đổi màu xanh, cam, đỏ kèm lý do; có nút chuyển sang ô Bệnh kèm','Kiểm soát giờ khám: báo khi giờ khám sớm hơn giờ đăng ký, hỏi lại khi lưu đơn ngoài giờ','Giấy chuyển viện ngoài giờ, ngày lễ: nhắc tích Cấp cứu, có nút tích giúp','Hướng dẫn bằng hình ngay trong tiện ích; bộ cài 1 click cho chọn giữ cài đặt cũ hoặc cài mới hoàn toàn'],
@@ -65,7 +69,7 @@ window.APPS=[
    {t:'Nếu Windows hỏi, cho phép chạy',d:'Khi hiện “Windows protected your PC”, bấm “More info” rồi “Run anyway”. Không thấy bảng này thì bỏ qua bước.',img:'img/huong-dan/windows-hoi.webp'},
    {t:'Bật Chế độ dành cho nhà phát triển',d:'Trình duyệt tự mở trang hướng dẫn và trang Tiện ích. Nếu trang Tiện ích chưa hiện, gõ chrome://extensions vào thanh địa chỉ rồi nhấn Enter. Gạt nút ở góc trên bên phải sang màu xanh.',img:'img/huong-dan/mo-tien-ich.webp'},
    {t:'Bấm “Tải tiện ích đã giải nén”',d:'Nút này hiện ra sau khi bật chế độ ở bước trên. Bấm vào, hộp chọn thư mục sẽ mở ra.',img:'img/huong-dan/nap-tien-ich.webp'},
-   {t:'Dán đường dẫn rồi chọn thư mục',d:'Bộ cài đã chép sẵn đường dẫn. Bấm vào thanh địa chỉ của hộp thoại, nhấn Ctrl+V, nhấn Enter, rồi bấm “Chọn thư mục”.',img:'img/huong-dan/icd-thu-muc.webp'},
+   {t:'Dán đường dẫn rồi chọn thư mục',d:'Bộ cài đã chép sẵn đường dẫn. Bấm vào thanh địa chỉ của hộp thoại, nhấn Ctrl+V, nhấn Enter, rồi bấm “Chọn thư mục”. Nếu dán ra nội dung khác thì bộ cài chưa chạy xong: nháy đúp chạy lại bộ cài, hoặc dùng bản ZIP ở đầu hướng dẫn này.',img:'img/huong-dan/icd-thu-muc.webp'},
    {t:'Kiểm tra tiện ích đã bật',d:'Thẻ tiện ích hiện trong danh sách và công tắc màu xanh là đã cài xong. Chỉ cần làm một lần.',img:'img/huong-dan/icd-xong.webp'},
    {t:'Mở V20 và dùng',d:'Mở lại trang v20.ytecoso.vn (nhấn F5). Gõ tên bệnh vào ô chẩn đoán, bảng gợi ý mã sẽ hiện ra.',img:'img/icd-goi-y.webp'}],
   update:{t:'Đã cài bản trước?',d:'Bộ cài sẽ hỏi. Bấm No để cập nhật và giữ cài đặt. Bấm Yes sẽ xoá hết để cài mới, mất ảnh chữ ký, PIN và giờ khám đã chỉnh. Bộ cài có thể đóng rồi mở lại trình duyệt, nên hãy lưu việc đang làm trên V20 trước.',img:'img/huong-dan/icd-hop-thoai.webp'},
