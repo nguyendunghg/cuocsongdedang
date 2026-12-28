@@ -12,3 +12,5 @@ Trang giới thiệu và tải các tiện ích của Nguyễn Dũng: https://du
 - `quan-tri-chat.html`: trang chủ trang đăng nhập để đọc và trả lời tin nhắn.
 - `database.rules.json`: quy tắc truy cập của chat. Dán vào Firebase, Realtime Database, tab Rules, rồi bấm Publish. Người được trả lời chat khai ở nhánh `admins/<UID> = true`.
 - `installers/<id>-v<phiên bản>/`: bộ cài. Khi có thư mục mới, GitHub tự tạo bản phát hành để mọi người tải và đếm lượt tải.
+- `AGENTS.md`: hướng dẫn cho trợ lý lập trình (Antigravity, Gemini, Claude...) khi sửa trang.
+- `tools/`: giải nén bộ cài để đọc mã (`giai-nen.py`), dựng ảnh và video hướng dẫn cài đặt, che thông tin riêng trong ảnh của bộ cài Đối chiếu BHYT. Không ảnh hưởng tới trang.
