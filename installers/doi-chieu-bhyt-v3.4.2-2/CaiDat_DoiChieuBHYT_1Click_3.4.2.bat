@@ -22,8 +22,26 @@ exit /b
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 Add-Type -AssemblyName System.Windows.Forms
-function HopThoai($noiDung, $tieuDe, $nut, $bieuTuong) { return [Windows.Forms.MessageBox]::Show($noiDung, $tieuDe, $nut, $bieuTuong) }
+function HopThoai($noiDung, $tieuDe, $nut, $bieuTuong) {
+  $f = New-Object Windows.Forms.Form
+  $f.TopMost = $true
+  $f.StartPosition = 'CenterScreen'
+  try { return [Windows.Forms.MessageBox]::Show($f, $noiDung, $tieuDe, $nut, $bieuTuong) }
+  finally { $f.Dispose() }
+}
 function Buoc($so, $chu) { Write-Host ('  [' + $so + '/6] ' + $chu) -ForegroundColor Cyan }
+function GiaiMaChuoiJson($s) {
+  try { return [regex]::Unescape($s) } catch { return ($s -replace '\\\\', '\') }
+}
+function CoQuyenGhi($tm) {
+  try {
+    if (-not (Test-Path -LiteralPath $tm)) { New-Item -ItemType Directory -Force -Path $tm | Out-Null }
+    $thu = Join-Path $tm ('.thu_' + [guid]::NewGuid().ToString('N'))
+    [IO.File]::WriteAllText($thu, '1')
+    Remove-Item -LiteralPath $thu -Force
+    return $true
+  } catch { return $false }
+}
 try {
   $ID = 'dgnblifcgnjibgehdohenaofpdkgkpmd'
   $khoa = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsysT3ODbq3RzZ3j8'
@@ -61,18 +79,23 @@ try {
 
   # 2. Tìm các bản cũ đang đăng ký trong trình duyệt
   Buoc 2 'Tim cac ban cu cua tien ich...'
-  $br = $null; $dangKyID = $false; $duongDanID = $null; $cacThuMucCu = New-Object System.Collections.ArrayList; $banKhacID = 0
+  $brCoSan = New-Object System.Collections.ArrayList
+  $dangKyID = $false
+  $duongDanIDs = New-Object System.Collections.ArrayList
+  $cacThuMucCu = New-Object System.Collections.ArrayList
+  $cacThuMucDangKy = New-Object System.Collections.ArrayList
   foreach ($c in $co) {
+    $timThayOTrinhDuyet = $false
     foreach ($hoSo in @(Get-ChildItem -LiteralPath $c.hs -Directory -ErrorAction SilentlyContinue)) {
       foreach ($f in @('Secure Preferences', 'Preferences')) {
         $p = Join-Path $hoSo.FullName $f
         if (-not (Test-Path -LiteralPath $p)) { continue }
         try {
           $raw = Get-Content -LiteralPath $p -Raw -Encoding UTF8
-          if ($raw.Contains('"' + $ID + '":{')) {
-            $dangKyID = $true; if (-not $br) { $br = $c }
-            $k = $raw.IndexOf('"' + $ID + '":{')
-            $i = $k + $ID.Length + 4; $sau = 0; $trongChuoi = $false; $j = $i
+          $mId = [regex]::Match($raw, '"' + [regex]::Escape($ID) + '"\s*:\s*\{')
+          if ($mId.Success) {
+            $dangKyID = $true; $timThayOTrinhDuyet = $true
+            $i = $mId.Index + $mId.Length; $sau = 0; $trongChuoi = $false; $j = $i
             for (; $j -lt $raw.Length; $j++) {
               $ch = $raw[$j]
               if ($trongChuoi) { if ($ch -eq '\') { $j++ } elseif ($ch -eq '"') { $trongChuoi = $false } }
@@ -80,27 +103,37 @@ try {
               elseif ($ch -eq '{') { $sau++ }
               elseif ($ch -eq '}') { if ($sau -eq 0) { break } else { $sau-- } }
             }
-            $mp = [regex]::Match($raw.Substring($i, $j - $i), '"path":"((?:[^"\\]|\\.)*)"')
-            if ($mp.Success) { $duongDanID = $mp.Groups[1].Value -replace '\\\\', '\' }
+            $mp = [regex]::Match($raw.Substring($i, $j - $i), '"path"\s*:\s*"((?:[^"\\]|\\.)*)"')
+            if ($mp.Success) {
+              $pId = (GiaiMaChuoiJson $mp.Groups[1].Value).TrimEnd('\')
+              if ($duongDanIDs -notcontains $pId) { [void]$duongDanIDs.Add($pId) }
+            }
           }
-          foreach ($mm in [regex]::Matches($raw, '"path":"([A-Za-z]:(?:[^"\\]|\\.)*)"')) {
-            $pth = $mm.Groups[1].Value -replace '\\\\', '\'
-            if (($cacThuMucCu -notcontains $pth) -and (LaTienIchCuaMinh $pth)) {
-              [void]$cacThuMucCu.Add($pth); if (-not $br) { $br = $c }
-              if ($duongDanID -ne $pth) { $banKhacID++ }
+          foreach ($mm in [regex]::Matches($raw, '"path"\s*:\s*"([A-Za-z]:(?:[^"\\]|\\.)*)"')) {
+            $pth = (GiaiMaChuoiJson $mm.Groups[1].Value).TrimEnd('\')
+            if (LaTienIchCuaMinh $pth) {
+              $timThayOTrinhDuyet = $true
+              if ($cacThuMucDangKy -notcontains $pth) { [void]$cacThuMucDangKy.Add($pth) }
+              if ($cacThuMucCu -notcontains $pth) { [void]$cacThuMucCu.Add($pth) }
             }
           }
         } catch {}
       }
     }
+    if ($timThayOTrinhDuyet -and ($brCoSan -notcontains $c)) { [void]$brCoSan.Add($c) }
   }
-  foreach ($tm in @($macDinh, $duPhong)) { if (($cacThuMucCu -notcontains $tm) -and (Test-Path -LiteralPath $tm) -and (LaTienIchCuaMinh $tm)) { [void]$cacThuMucCu.Add($tm) } }
-  if (-not $br) {
+  foreach ($tm in @($macDinh, $duPhong)) {
+    $tmNorm = $tm.TrimEnd('\')
+    if (($cacThuMucCu -notcontains $tmNorm) -and (Test-Path -LiteralPath $tmNorm) -and (LaTienIchCuaMinh $tmNorm)) { [void]$cacThuMucCu.Add($tmNorm) }
+  }
+  if ($co.Count -eq 1) {
     $br = $co[0]
-    if ($co.Count -gt 1) {
-      $r = HopThoai "Máy có cả Google Chrome và Cốc Cốc.`n`nBấm YES để cài vào Google Chrome`nBấm NO để cài vào Cốc Cốc" $tenTool 'YesNo' 'Question'
-      if ($r -eq 'No') { $br = $co[1] }
-    }
+  } elseif ($brCoSan.Count -eq 1) {
+    $br = $brCoSan[0]
+  } else {
+    $br = $co[0]
+    $r = HopThoai "Máy có cả Google Chrome và Cốc Cốc.`n`nBấm YES để cài vào Google Chrome`nBấm NO để cài vào Cốc Cốc" $tenTool 'YesNo' 'Question'
+    if ($r -eq 'No') { $br = $co[1] }
   }
 
   # Giải nén ra thư mục tạm và kiểm tra trước: nếu file cài bị hỏng thì bản cũ vẫn còn nguyên
@@ -110,32 +143,53 @@ try {
   $tam = Join-Path ([IO.Path]::GetTempPath()) ('dcbhyt_' + [guid]::NewGuid().ToString('N'))
   $zip = $tam + '.zip'
   try {
-    [IO.File]::WriteAllBytes($zip, [Convert]::FromBase64String($b64))
-    Expand-Archive -LiteralPath $zip -DestinationPath $tam -Force
-  } catch { throw "File cài đặt bị hỏng hoặc tải chưa đủ, hãy tải lại. Bản cũ trên máy vẫn giữ nguyên." }
-  Remove-Item -LiteralPath $zip -Force
-  foreach ($can in @('manifest.json', 'app.html', 'app.js', 'auto.js', 'core.js', 'scope.js', 'ui.js', 'thecheck.js', 'xlsx.bundle.js', 'background.js')) {
-    if (-not (Test-Path -LiteralPath (Join-Path $tam $can))) { throw "File cài đặt thiếu $can, hãy tải lại. Bản cũ trên máy vẫn giữ nguyên." }
-  }
+    try {
+      [IO.File]::WriteAllBytes($zip, [Convert]::FromBase64String($b64))
+      try {
+        Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop
+        [IO.Compression.ZipFile]::ExtractToDirectory($zip, $tam)
+      } catch {
+        Expand-Archive -LiteralPath $zip -DestinationPath $tam -Force
+      }
+    } catch { throw "File cài đặt bị hỏng hoặc tải chưa đủ, hãy tải lại. Bản cũ trên máy vẫn giữ nguyên." }
+    Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
+    foreach ($can in @('manifest.json', 'app.html', 'app.js', 'auto.js', 'core.js', 'scope.js', 'ui.js', 'thecheck.js', 'xlsx.bundle.js', 'background.js')) {
+      if (-not (Test-Path -LiteralPath (Join-Path $tam $can))) { throw "File cài đặt thiếu $can, hãy tải lại. Bản cũ trên máy vẫn giữ nguyên." }
+    }
 
-  # 3. Xóa toàn bộ bản cũ (chỉ thư mục đã xác nhận là tiện ích này) + lối tắt cũ
-  Buoc 3 ('Xoa ban cu: ' + $cacThuMucCu.Count + ' thu muc...')
-  $daXoa = @(); $khongXoa = @()
-  foreach ($tm in $cacThuMucCu) {
-    try { Remove-Item -LiteralPath $tm -Recurse -Force; $daXoa += $tm; Write-Host ('        da xoa: ' + $tm) }
-    catch { $khongXoa += $tm; Write-Host ('        KHONG xoa duoc: ' + $tm) -ForegroundColor Yellow }
-  }
-  $desk = [Environment]::GetFolderPath('Desktop')
-  foreach ($cu in @('Đối chiếu BHYT.lnk', 'Doi chieu BHYT.lnk', 'Cuoc Song De Dang 2.lnk')) { $pc = Join-Path $desk $cu; if (Test-Path -LiteralPath $pc) { Remove-Item -LiteralPath $pc -Force } }
+    # 3. Xóa toàn bộ bản cũ (chỉ thư mục đã xác nhận là tiện ích này) + lối tắt cũ
+    Buoc 3 ('Xoa ban cu: ' + $cacThuMucCu.Count + ' thu muc...')
+    $daXoa = @(); $khongXoa = @()
+    foreach ($tm in $cacThuMucCu) {
+      try { Remove-Item -LiteralPath $tm -Recurse -Force; $daXoa += $tm; Write-Host ('        da xoa: ' + $tm) }
+      catch { $khongXoa += $tm; Write-Host ('        KHONG xoa duoc: ' + $tm) -ForegroundColor Yellow }
+    }
+    $desk = [Environment]::GetFolderPath('Desktop')
+    foreach ($cu in @('Đối chiếu BHYT.lnk', 'Doi chieu BHYT.lnk', 'Cuoc Song De Dang 2.lnk')) {
+      $pc = Join-Path $desk $cu
+      if (Test-Path -LiteralPath $pc) { try { Remove-Item -LiteralPath $pc -Force -ErrorAction Stop } catch {} }
+    }
 
-  # 4. Cài mới từ đầu
-  Buoc 4 ('Cai moi vao ' + $macDinh + '...')
-  $dest = $macDinh
-  try { New-Item -ItemType Directory -Force -Path $dest | Out-Null }
-  catch { $dest = $duPhong; New-Item -ItemType Directory -Force -Path $dest | Out-Null }
-  Copy-Item -Path (Join-Path $tam '*') -Destination $dest -Recurse -Force
-  Remove-Item -LiteralPath $tam -Recurse -Force -ErrorAction SilentlyContinue
-  if (-not (Test-Path -LiteralPath (Join-Path $dest 'manifest.json'))) { throw "Chép file không thành công vào $dest" }
+    # 4. Cài mới từ đầu (kiểm tra quyền ghi thực sự; nếu thư mục mặc định bị khóa/không ghi được thì chuyển sang thư mục dự phòng)
+    Buoc 4 ('Cai moi vao ' + $macDinh + '...')
+    $dest = $macDinh
+    $daChep = $false
+    if (CoQuyenGhi $dest) {
+      try {
+        Copy-Item -Path (Join-Path $tam '*') -Destination $dest -Recurse -Force
+        $daChep = $true
+      } catch {}
+    }
+    if (-not $daChep) {
+      $dest = $duPhong
+      if (-not (CoQuyenGhi $dest)) { throw "Không có quyền ghi vào $macDinh lẫn $duPhong" }
+      Copy-Item -Path (Join-Path $tam '*') -Destination $dest -Recurse -Force
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $dest 'manifest.json'))) { throw "Chép file không thành công vào $dest" }
+  } finally {
+    Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $tam -Recurse -Force -ErrorAction SilentlyContinue
+  }
 
   # 5. Thư mục lưu file + lối tắt Desktop
   Buoc 5 'Tao bieu tuong Doi chieu BHYT ngoai Desktop...'
@@ -159,10 +213,17 @@ try {
   # 6. Hướng dẫn bước cuối
   Buoc 6 'Mo trang huong dan buoc cuoi tren trinh duyet...'
   # tt: capnhat = trình duyệt đã trỏ đúng thư mục mới (chỉ cần bấm Tải lại); doi = còn bản cũ ở thư mục khác (Gỡ bỏ rồi tải lại); moi = chưa từng cài
+  $destNorm = $dest.TrimEnd('\')
+  $dangKyDungDest = $dangKyID -and (@($duongDanIDs | Where-Object { $_ -ieq $destNorm }).Count -gt 0)
+  $coBanKhacDest = (@($cacThuMucDangKy | Where-Object { $_ -ine $destNorm }).Count -gt 0) -or (@($duongDanIDs | Where-Object { $_ -ine $destNorm }).Count -gt 0)
   $tt = 'moi'
-  if ($dangKyID -and $duongDanID -and ($duongDanID.TrimEnd('\') -ieq $dest.TrimEnd('\'))) { $tt = 'capnhat' }
-  if (($dangKyID -and -not ($tt -eq 'capnhat')) -or $banKhacID -gt 0) { $tt = 'doi' }
-  Set-Clipboard -Value $dest
+  if ($coBanKhacDest -or ($dangKyID -and -not $dangKyDungDest)) { $tt = 'doi' }
+  elseif ($dangKyDungDest) { $tt = 'capnhat' }
+  try { Set-Clipboard -Value $dest }
+  catch {
+    try { [Windows.Forms.Clipboard]::SetText($dest) }
+    catch { try { $dest | clip.exe } catch {} }
+  }
   $hd = Join-Path $dest 'HuongDanCaiDat.html'
   $url = ([Uri]$hd).AbsoluteUri + '?p=' + [Uri]::EscapeDataString($dest) + '&tt=' + $tt + '&b=' + [Uri]::EscapeDataString($br.ten)
   Start-Process -FilePath $br.exe -ArgumentList ('"' + $url + '"')

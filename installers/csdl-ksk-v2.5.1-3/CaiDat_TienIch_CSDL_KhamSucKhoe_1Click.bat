@@ -20,10 +20,11 @@ echo.
 echo  TIEN ICH CSDL KHAM SUC KHOE
 echo  Tac gia: Nguyen Dung - https://dunglab.io.vn/ - Zalo 0369090996
 echo  ---------------------------------------------
-rem MODE: NEW = may chua co, OLD = ban cu chua biet tu cap nhat, AUTO = tu cap nhat duoc
-set "MODE=NEW"
-if exist "%DEST%\manifest.json" set "MODE=OLD"
-if exist "%DEST%\huongdan.html" set "MODE=AUTO"
+rem Luu trang thai ban cu tren dia truoc khi ghi de
+set "HAD_MANIFEST=0"
+set "HAD_AUTO=0"
+if exist "%DEST%\manifest.json" set "HAD_MANIFEST=1"
+if exist "%DEST%\huongdan.html" set "HAD_AUTO=1"
 
 echo  [1/4] Mo goi cai dat...
 "%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; try { $t=[IO.File]::ReadAllText($env:CK_SELF); $b=[Convert]::FromBase64String($t.Substring($t.LastIndexOf('::DATA::')+8)); $h=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b)).Replace('-',''); if ($h -ne 'CD3D3E5CDDDB179D392A02D5957209DA88FC8DA4B668C22F93592691AEF6CC83') { exit 2 }; $null=[IO.Directory]::CreateDirectory($env:CK_TMP); $z=[IO.Path]::Combine($env:CK_TMP,'t.zip'); [IO.File]::WriteAllBytes($z,$b); Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory($z,$env:CK_TMP); exit 0 } catch { Write-Host $_; exit 1 }"
@@ -50,12 +51,32 @@ if not exist "%DEST%\huongdan.html" goto :copyfail
 rmdir /S /Q "%CK_TMP%" >nul 2>&1
 echo  [4/4] Tim trinh duyet...
 
+rem ================= Kiem tra trinh duyet da nap thu muc nay chua =================
+set "KSK_LOADED=0"
+"%PS%" -NoProfile -NonInteractive -Command "$d=$env:DEST.TrimEnd('\'); $ok=$false; foreach($u in 'Google\Chrome\User Data','CocCoc\Browser\User Data','Microsoft\Edge\User Data'){ $ud=Join-Path $env:LOCALAPPDATA $u; if(-not (Test-Path -LiteralPath $ud)){continue}; foreach($p in @(Get-ChildItem -LiteralPath $ud -Directory -ErrorAction SilentlyContinue)){ foreach($f in 'Secure Preferences','Preferences'){ $pf=Join-Path $p.FullName $f; if(-not (Test-Path -LiteralPath $pf)){continue}; try{ $raw=[IO.File]::ReadAllText($pf,[Text.Encoding]::UTF8); foreach($m in [regex]::Matches($raw,'\x22path\x22\s*:\s*\x22((?:[^\x22\\]|\\.)*)\x22')){ try{ $pth=[regex]::Unescape($m.Groups[1].Value).TrimEnd('\') }catch{ continue }; if($pth -ieq $d){ $ok=$true; break } } }catch{}; if($ok){break} } if($ok){break} } if($ok){break} }; if($ok){exit 0}else{exit 1}" >nul 2>&1
+if not errorlevel 1 set "KSK_LOADED=1"
+
+rem MODE: NEW = chua nap trong trinh duyet, OLD = da nap ban cu chua tu cap nhat, AUTO = da nap ban tu cap nhat duoc
+set "MODE=NEW"
+if "!KSK_LOADED!"=="1" (
+  if "!HAD_AUTO!"=="1" (
+    set "MODE=AUTO"
+  ) else if "!HAD_MANIFEST!"=="1" (
+    set "MODE=OLD"
+  ) else (
+    set "MODE=AUTO"
+  )
+)
+
 rem ================= Tim trinh duyet mac dinh =================
 set "EXE="
 set "BROWSER="
 set "PROGID="
 set "LINE="
 for %%P in (http https) do (
+  if not defined PROGID (
+    for /f "tokens=2,*" %%a in ('reg query "HKCU\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\%%P\UserChoiceLatest\ProgId" /v ProgId 2^>nul ^| find "REG_SZ"') do set "PROGID=%%b"
+  )
   if not defined PROGID (
     for /f "tokens=2,*" %%a in ('reg query "HKCU\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\%%P\UserChoice" /v ProgId 2^>nul ^| find "REG_SZ"') do set "PROGID=%%b"
   )
@@ -67,12 +88,13 @@ if defined PROGID (
     call :firstToken !CMDL!
   )
 )
+if defined EXE if not exist "!EXE!" set "EXE="
 if defined EXE (
   if /i not "!EXE:coccoc=!"=="!EXE!" set "BROWSER=COCCOC"
   if /i not "!EXE:chrome.exe=!"=="!EXE!" set "BROWSER=CHROME"
 )
 
-rem Trinh duyet mac dinh khong phai Chrome/Coc Coc: tim Chrome, roi Coc Coc
+rem Trinh duyet mac dinh khong phai Chrome/Coc Coc (hoac duong dan Registry hong): tim Chrome, roi Coc Coc, roi Edge
 if not defined BROWSER (
   set "EXE="
   for %%F in (
@@ -85,11 +107,18 @@ if not defined BROWSER (
     "%ProgramFiles%\CocCoc\Browser\Application\browser.exe"
     "%ProgramFiles(x86)%\CocCoc\Browser\Application\browser.exe"
   ) do if not defined EXE if exist %%F (set "EXE=%%~F" & set "BROWSER=COCCOC")
+  for %%F in (
+    "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"
+    "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"
+  ) do if not defined EXE if exist %%F (set "EXE=%%~F" & set "BROWSER=EDGE")
 )
 
 if "!BROWSER!"=="COCCOC" (
   set "URL=coccoc://extensions/"
   set "NAME=Coc Coc"
+) else if "!BROWSER!"=="EDGE" (
+  set "URL=edge://extensions/"
+  set "NAME=Microsoft Edge"
 ) else (
   set "URL=chrome://extensions/"
   set "NAME=Google Chrome"
@@ -98,11 +127,11 @@ if "!BROWSER!"=="COCCOC" (
 echo  ---------------------------------------------
 if "!MODE!"=="AUTO" goto :auto
 
-echo %DEST%| clip
+call :copyDest
 if defined EXE (
-  start "" "!EXE!" "%DEST%\huongdan.html" "!URL!"
+  start "" "!EXE!" "%DEST%\huongdan.html"
 ) else (
-  echo  [LOI] Khong tim thay Chrome hoac Coc Coc tren may nay.
+  echo  [LOI] Khong tim thay Chrome, Coc Coc hoac Edge tren may nay.
   pause
   exit /b 1
 )
@@ -119,7 +148,7 @@ if "!MODE!"=="OLD" (
   echo  DA CHEP XONG. Con 3 buoc trong !NAME!, chi lam mot lan:
 )
 echo.
-echo   1. Vao !URL!
+echo   1. Mo the moi, go !URL! roi nhan Enter
 echo      Bat "Che do danh cho nha phat trien" - goc tren ben phai
 echo   2. Bam "Tai tien ich da giai nen"
 echo   3. Nhan Ctrl+V de dan duong dan, bam "Chon thu muc"
@@ -140,8 +169,8 @@ echo  Khong thay tien ich trong trinh duyet? Bam phim H de mo huong dan.
 echo  Cua so nay tu dong sau 20 giay, hoac bam phim X de dong.
 "%SystemRoot%\System32\choice.exe" /C HX /N /T 20 /D X >nul
 if errorlevel 2 exit /b 0
-echo %DEST%| clip
-if defined EXE start "" "!EXE!" "%DEST%\huongdan.html" "!URL!"
+call :copyDest
+if defined EXE start "" "!EXE!" "%DEST%\huongdan.html"
 exit /b 0
 
 :badfile
@@ -159,6 +188,11 @@ echo.
 echo  [LOI] Khong xoa hoac chep duoc file. Dong trinh duyet roi chay lai file nay.
 pause
 exit /b 1
+
+:copyDest
+"%PS%" -NoProfile -NonInteractive -STA -Command "try { Set-Clipboard -Value $env:DEST } catch { Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.Clipboard]::SetText($env:DEST) }" >nul 2>&1
+if errorlevel 1 <nul set /p "=%DEST%" | clip >nul 2>&1
+exit /b 0
 
 :firstToken
 set "EXE=%~1"
