@@ -50,12 +50,12 @@ window.APPS=[
   notes:['Bộ cài tự xoá bản cũ và giữ nguyên thư mục Desktop\\DoiChieu_BHYT chứa các file Excel đã xuất.'],
   shots:['img/bhyt-kq.jpg','img/bhyt-auto.jpg','img/bhyt-xem.jpg','img/bhyt-the.jpg'],
   caps:['Kết luận ngay đầu trang: bao nhiêu lượt cần xử lý, lệch bao nhiêu tiền','Chọn kỳ theo Ngày, Tháng, Quý hoặc Năm rồi bấm một nút','Bấm một dòng để so từng trường V20 và Cổng','Kiểm tra thẻ BHYT trên cổng BHXH']},
- {id:'icd10-giokedon',featured:true,name:'Tra cứu ICD 10 & Kiểm tra giờ kê đơn',ver:'2.4.2',cat:'Tiện ích trình duyệt',color:'#0b5c73',iconId:'img/icon-icd.svg',
-  tag:'icd10-giokedon-v2.4.2',fileName:'CaiDat_ICD10_GioKeDon_1Click_v2.4.2.bat',fileSize:1836605,updated:Date.parse('2027-01-01'),
+ {id:'icd10-giokedon',featured:true,name:'Tra cứu ICD 10 & Kiểm tra giờ kê đơn',ver:'2.5.0',cat:'Tiện ích trình duyệt',color:'#0b5c73',iconId:'img/icon-icd.svg',
+  tag:'icd10-giokedon-v2.5.0',fileName:'CaiDat_ICD10_GioKeDon_1Click_v2.5.0.bat',fileSize:1903516,updated:Date.parse('2027-01-02'),
   short:'Một tiện ích cho V20 gộp cảnh báo mã ICD-10/YHCT 2026 và kiểm soát giờ khám.',
   desc:'Tiện ích chạy ngay trên phần mềm V20 (v20.ytecoso.vn), giúp nhân viên trạm y tế nhập đúng mã bệnh và kê đơn đúng giờ mà không phải chuyển qua lại nhiều cửa sổ.',
-  feats:['Gợi ý mã ICD-10 2026 (TT06/2026, QĐ 1849) và mã YHCT ngay khi gõ vào ô bệnh trên V20, gõ không dấu cũng được','Ô mã đổi màu xanh, cam, đỏ kèm lý do; có nút chuyển sang ô Bệnh kèm','Kiểm soát giờ khám: báo khi giờ khám sớm hơn giờ đăng ký, hỏi lại khi lưu đơn ngoài giờ','Giấy chuyển viện ngoài giờ, ngày lễ: nhắc tích Cấp cứu, có nút tích giúp','Hướng dẫn bằng hình ngay trong tiện ích; bộ cài 1 click cho chọn giữ cài đặt cũ hoặc cài mới hoàn toàn'],
-  news:'Bản 2.4.2 thiết kế lại cảnh báo giấy chuyển viện chưa tích Cấp cứu: chữ to, dễ đọc, có dải giờ cho thấy giờ chuyển nằm ngoài giờ khám, và báo từng bước khi tiện ích tích giúp. Có sẵn từ bản 2.4.0: khi máy đã có bản cũ, bộ cài hỏi trước: xoá hết để cài mới hoàn toàn, chỉ cập nhật và giữ cài đặt, hoặc dừng lại.',
+  feats:['Gợi ý mã ICD-10 2026 (TT06/2026, QĐ 1849) và mã YHCT ngay khi gõ vào ô bệnh trên V20, gõ không dấu cũng được','Ô mã đổi màu xanh, cam, đỏ kèm lý do; có nút chuyển sang ô Bệnh kèm','Kiểm soát giờ khám: báo khi giờ khám sớm hơn giờ đăng ký, hỏi lại khi lưu đơn ngoài giờ hoặc ngày nghỉ lễ','Chọn ngày nghỉ lễ trong năm trên lịch, có sẵn lịch nghỉ 2027','Giấy chuyển viện ngoài giờ, ngày lễ: nhắc tích Cấp cứu, có nút tích giúp','Hướng dẫn bằng hình ngay trong tiện ích; bộ cài 1 click cho chọn giữ cài đặt cũ hoặc cài mới hoàn toàn'],
+  news:'Bản 2.5.0 tự tải danh mục mã ICD-10 cho tới khi có dữ liệu, mất mạng rồi có lại cũng không cần bấm gì. Thêm lịch chọn ngày nghỉ lễ trong năm, có sẵn lịch 2027: nhắc khi kê đơn hoặc lập giấy chuyển viện vào ngày lễ. Có sẵn từ bản 2.4.0: khi máy đã có bản cũ, bộ cài hỏi trước: xoá hết để cài mới hoàn toàn, chỉ cập nhật và giữ cài đặt, hoặc dừng lại.',
   plat:'Google Chrome, Cốc Cốc (Edge nếu máy không có 2 trình duyệt này) · Windows',
   req:'Máy Windows có Google Chrome hoặc Cốc Cốc. Tài khoản đăng nhập phần mềm V20.',
   video:{src:'video/cai-dat-icd.mp4',poster:'video/cai-dat-icd.webp',info:'1 phút 6 giây, 2 MB'},
@@ -70,6 +70,6 @@ window.APPS=[
    {t:'Mở V20 và dùng',d:'Mở lại trang v20.ytecoso.vn (nhấn F5). Gõ tên bệnh vào ô chẩn đoán, bảng gợi ý mã sẽ hiện ra.',img:'img/icd-goi-y.webp'}],
   update:{t:'Đã cài bản trước?',d:'Bộ cài sẽ hỏi. Bấm No để cập nhật và giữ cài đặt. Bấm Yes sẽ xoá hết để cài mới, mất ảnh chữ ký, PIN và giờ khám đã chỉnh. Bộ cài có thể đóng rồi mở lại trình duyệt, nên hãy lưu việc đang làm trên V20 trước.',img:'img/huong-dan/icd-hop-thoai.webp'},
   notes:['Gỡ bỏ: chạy GoBo_CuocSongDeDang.bat trong thư mục C:\\CuocSongDeDang.'],
-  shots:['img/icd-goi-y.webp','img/icd-tra-cuu.webp','img/icd-ke-don.webp','img/icd-loi-ma.webp','img/icd-chuyen-vien.webp','img/icd-gio-kham.webp'],
-  caps:['Gõ “huyet ap” vào ô Bệnh chính, bảng gợi ý mã hiện ngay','Cửa sổ tra cứu: tìm theo mã hoặc tên có dấu, không dấu','Cảnh báo khi lưu đơn ngoài giờ khám','Ô mã báo đỏ kèm lý do và cách sửa','Nhắc tích Cấp cứu trên giấy chuyển viện ngoài giờ','Cài giờ khám sáng, chiều và ngày làm việc của trạm']}
+  shots:['img/icd-goi-y.webp','img/icd-tra-cuu.webp','img/icd-ke-don.webp','img/icd-loi-ma.webp','img/icd-chuyen-vien.webp','img/icd-gio-kham.webp','img/icd-ngay-le.webp'],
+  caps:['Gõ “huyet ap” vào ô Bệnh chính, bảng gợi ý mã hiện ngay','Cửa sổ tra cứu: tìm theo mã hoặc tên có dấu, không dấu','Cảnh báo khi lưu đơn ngoài giờ khám','Ô mã báo đỏ kèm lý do và cách sửa','Nhắc tích Cấp cứu trên giấy chuyển viện ngoài giờ','Cài giờ khám sáng, chiều và ngày làm việc của trạm','Chọn ngày nghỉ lễ trong năm để được nhắc']}
 ];
